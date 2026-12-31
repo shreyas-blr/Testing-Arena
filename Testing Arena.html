@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Testing Arena</title>
+<meta name="claude:search" content="Testing Arena is an interactive lab showing unit, integration, system and acceptance testing on a small login and calculator app. Inject a bug, run 8 tests and watch cards flip. Colorful scroll-animated page.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--ink:#14061f}*{box-sizing:inherit}
+html{scroll-behavior:smooth}body{margin:0;font:16px/1.5 Inter,system-ui,sans-serif;background:var(--ink);color:#fff;transition:background .7s;overflow-x:hidden}
+h1,h2{font-family:Unbounded,system-ui,sans-serif;margin:0 0 20px;line-height:1.05}h1{font-size:clamp(40px,10vw,120px)}h2{font-size:clamp(28px,5vw,56px)}
+section{min-height:80vh;padding:80px 7%;position:relative;display:flex;flex-direction:column;justify-content:center}
+button,input{font:600 16px Inter,sans-serif;border-radius:30px;border:2px solid currentColor;min-height:48px;padding:0 22px}
+button{cursor:pointer;background:#d4ff3f;color:var(--ink);border-color:var(--ink);transition:transform .2s}button:hover{transform:translateY(-4px) scale(1.04)}
+input{background:#fff;color:var(--ink);min-width:0}.row{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.obj{position:fixed;pointer-events:none;opacity:.35;z-index:0;will-change:transform}section>*{position:relative;z-index:1}
+#bar{position:fixed;z-index:9;top:env(safe-area-inset-top,0);left:0;height:6px;width:100%;background:#d4ff3f;transform-origin:left;transform:scaleX(0)}
+#bug{position:fixed;right:8px;top:8%;font-size:30px;z-index:8;pointer-events:none}
+.js .rv{opacity:0;transform:translateY(70px) rotate(2deg);transition:.7s}.js .rv.in{opacity:1;transform:none}
+.panel{background:#fff;color:var(--ink);border-radius:28px;padding:28px;max-width:520px;box-shadow:14px 14px 0 #ff3d8b}
+.card{width:260px;height:170px;perspective:800px;border:0;padding:0;background:none;text-align:left}
+.card div{position:relative;height:100%;transform-style:preserve-3d;transition:transform .6s}.card.f div{transform:rotateY(180deg)}
+.card span{position:absolute;inset:0;padding:20px;border-radius:22px;background:#fff;color:var(--ink);backface-visibility:hidden;box-shadow:10px 10px 0 var(--ink)}
+.card span+span{transform:rotateY(180deg);background:#d4ff3f}.card.x span+span{background:#b00020;color:#fff}
+.shake{animation:s .4s 2}@keyframes s{25%{translate:-10px}75%{translate:10px}}
+#donut{width:180px;height:180px;border-radius:50%;display:grid;place-items:center;background:#555}#donut b{width:126px;height:126px;border-radius:50%;background:var(--ink);display:grid;place-items:center;font-size:32px}
+#log{background:#000;color:#d4ff3f;border-radius:20px;padding:20px;font:13px/1.8 monospace;min-height:240px;flex:1 1 300px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}.obj,#bug{display:none}.js .rv{opacity:1;transform:none}}
+</style></head><body><div id="bar"></div><div id="bug" aria-hidden="true">🐞</div><div id="objs" aria-hidden="true"></div>
+<section data-bg="#14061f"><h1 class="rv">Testing<br>Arena</h1><p class="rv">Four levels of testing, checking a live app.</p><div class="row rv"><button onclick="go('demo')">Start testing</button><button onclick="go('score')">Open scoreboard</button></div></section>
+<section id="demo" data-bg="#4b16a8"><h2 class="rv">Live app</h2><div class="panel rv" id="panel">
+<form id="lf" class="row" novalidate><p>Sign in with student / test123</p><input id="u" aria-label="Username" placeholder="Username"><input id="p" type="password" aria-label="Password" placeholder="Password"><button>Log in</button></form>
+<form id="cf" class="row" novalidate hidden><input id="x" type="number" step="any" aria-label="First number" placeholder="First number"><input id="y" type="number" step="any" aria-label="Second number" placeholder="Second number"><button>Add</button><button type="button" id="out">Log out</button></form><h3 id="msg" role="status"></h3></div></section>
+<div id="arenas"></div>
+<section id="score" data-bg="#14061f"><h2 class="rv">Scoreboard</h2><div class="row"><button id="bt" aria-pressed="false">Bug in add(): off</button><button id="run">Run all tests</button><button id="reset">Reset</button></div>
+<div class="row" style="margin:32px 0;gap:40px"><div id="donut"><b id="rate">0%</b></div><h3 id="sum" role="status">Not run yet</h3><div id="log">Press Run all tests.</div></div></section>
+<script>
+const $=id=>document.getElementById(id);document.documentElement.className='js';
+let bug=false,timers=[];
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const auth=(u,p)=>!u.trim()||!p.trim()?'Missing fields':u==='student'&&p==='test123'?'Success':'Invalid credentials';
+const add=(a,b)=>bug?Number(a)-Number(b):Number(a)+Number(b);
+const L=[['Unit','#2b59ff','#fff',[['UT-001','add(2, 3)',5,()=>add(2,3)],['UT-002','add(-1, 1)',0,()=>add(-1,1)],['UT-003','add(0, 0)',0,()=>add(0,0)]]],
+['Integration','#00c2a8','#14061f',[['IT-001','Correct login','Success',()=>auth('student','test123')],['IT-002','Wrong password','Invalid credentials',()=>auth('student','abc')]]],
+['System','#ff7a1a','#14061f',[['ST-001','Log in, then add 4 and 6',10,()=>auth('student','test123')==='Success'?add(4,6):'blocked']]],
+['Acceptance','#ff3d8b','#14061f',[['AT-001','Empty password','Missing fields',()=>auth('student','')],['AT-002','Empty username','Missing fields',()=>auth('','test123')]]]];
+L.forEach(([n,bg,fg,T])=>{const s=document.createElement('section');s.dataset.bg=bg;s.style.color=fg;
+s.innerHTML=`<h2 class="rv">${n} Arena</h2><div class="row" style="gap:28px">${T.map(t=>`<button class="card rv" id="${t[0]}" onclick="this.classList.toggle('f')"><div><span><b>${t[0]}</b><br>${t[1]}<br><br>Expected: ${t[2]}</span><span></span></div></button>`).join('')}</div>`;$('arenas').append(s)});
+const all=L.flatMap(l=>l[3]);
+function clear(){timers.forEach(clearTimeout);timers=[];all.forEach(t=>$(t[0]).className='card rv in');$('log').textContent='Press Run all tests.';$('sum').textContent='Not run yet';$('rate').textContent='0%';$('donut').style.background='#555'}
+$('run').onclick=()=>{clear();$('log').textContent='';let pass=0;all.forEach((t,i)=>timers.push(setTimeout(()=>{const got=t[3](),ok=got===t[2],c=$(t[0]);pass+=ok;
+c.querySelector('span+span').innerHTML=`<b>${t[0]} ${ok?'Passed':'Failed 🐞'}</b><br>Expected: ${t[2]}<br>Actual: ${got}`;c.classList.add('f');if(!ok)c.classList.add('x','shake');
+const d=document.createElement('div');d.textContent=`${t[0]} ${ok?'PASS':'FAIL'} → ${got}`;$('log').append(d);
+const r=Math.round(pass/(i+1)*100);$('rate').textContent=r+'%';$('donut').style.background=`conic-gradient(#d4ff3f ${r}%,#ff3d8b 0)`;$('sum').textContent=`${pass} of ${i+1} tests passed`;
+if(i===7&&pass===8&&!calm)for(let k=0;k<60;k++){const e=document.createElement('i');e.style.cssText=`position:fixed;z-index:20;pointer-events:none;top:0;left:${Math.random()*98}%;width:10px;height:16px;background:${L[k%4][1]}`;document.body.append(e);e.animate([{transform:'translateY(0)'},{transform:`translateY(105vh) rotate(${Math.random()*900}deg)`}],1200+Math.random()*1400).onfinish=()=>e.remove()}},calm?0:i*350)))};
+$('bt').onclick=()=>{bug=!bug;clear();$('bt').textContent='Bug in add(): '+(bug?'on':'off');$('bt').setAttribute('aria-pressed',bug);$('bt').style.background=bug?'#ff3d8b':''};
+function logout(){$('lf').reset();$('cf').reset();$('lf').hidden=false;$('cf').hidden=true;$('msg').textContent=''}
+$('out').onclick=logout;$('reset').onclick=()=>{if(bug)$('bt').click();clear();logout()};
+$('lf').onsubmit=e=>{e.preventDefault();const r=auth($('u').value,$('p').value);$('msg').textContent=r;if(r==='Success'){$('lf').hidden=true;$('cf').hidden=false}else{$('panel').classList.remove('shake');void $('panel').offsetWidth;$('panel').classList.add('shake')}};
+$('cf').onsubmit=e=>{e.preventDefault();const a=$('x').value,b=$('y').value;$('msg').textContent=a===''||b===''?'Please enter both numbers.':'Result: '+add(a,b)};
+function go(id){$(id).scrollIntoView()}
+const objs=[...Array(14)].map((_,i)=>{const e=document.createElement('div');e.className='obj';e.textContent=['🐞','🔍','{ }','✓','●','▲'][i%6];e.style.cssText=`left:${(i*37)%94}%;top:${(i*53)%90}%;font-size:${28+i%4*22}px;color:${L[i%4][1]}`;$('objs').append(e);return e});
+function scroll(){const p=scrollY/(document.body.scrollHeight-innerHeight||1);$('bar').style.transform=`scaleX(${p})`;$('bug').style.top=8+p*80+'%';$('bug').style.transform=`rotate(${180+Math.sin(scrollY/30)*20}deg)`;
+objs.forEach((e,i)=>e.style.transform=`translateY(${Math.sin(scrollY/200+i)*60}px) rotate(${scrollY*(i%2?.2:-.15)}deg)`)}
+addEventListener('scroll',scroll,{passive:true});scroll();
+new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.15}).observe&&0;
+const rv=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.15});document.querySelectorAll('.rv').forEach(e=>rv.observe(e));
+const bgo=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&(document.body.style.background=e.target.dataset.bg)),{rootMargin:'-50% 0px -50% 0px'});document.querySelectorAll('section').forEach(e=>bgo.observe(e));
+</script></body></html>

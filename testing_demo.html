@@ -1,0 +1,3758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Testing Arena — Levels of Testing Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Testing Arena — Clean Light SaaS Dashboard Design System */
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+
+      --pass: #059669;
+      --pass-dark: #065f46;
+      --pass-soft: #ecfdf5;
+      --pass-border: #a7f3d0;
+
+      --fail: #dc2626;
+      --fail-dark: #991b1b;
+      --fail-soft: #fef2f2;
+      --fail-border: #fecaca;
+
+      --warn: #d97706;
+      --warn-dark: #92400e;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+
+      --level-unit: #2563eb;
+      --level-unit-soft: #eff6ff;
+      --level-unit-border: #bfdbfe;
+      --level-integration: #0d9488;
+      --level-integration-soft: #f0fdfa;
+      --level-integration-border: #99f6e4;
+      --level-system: #d97706;
+      --level-system-soft: #fffbeb;
+      --level-system-border: #fde68a;
+      --level-acceptance: #7c3aed;
+      --level-acceptance-soft: #f5f3ff;
+      --level-acceptance-border: #ddd6fe;
+
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 16px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 12px 32px -6px rgba(15, 23, 42, 0.1), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-head: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font: 15px/1.6 var(--font-body);
+      background: var(--bg);
+      background-image: radial-gradient(#dde3ec 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    body.is-bug-mode {
+      --accent: #dc2626;
+      --accent-hover: #b91c1c;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-head);
+      margin: 0 0 10px;
+      color: var(--ink);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+    h1 { font-size: clamp(32px, 4.4vw, 52px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; }
+    h2 { font-size: clamp(22px, 2.6vw, 28px); font-weight: 700; letter-spacing: -0.025em; }
+    h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; }
+
+    .mono, code { font-family: var(--font-mono); }
+    code {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-weight: 500;
+      font-size: 0.875em;
+    }
+    [hidden] { display: none !important; }
+
+    /* Top scroll progress bar */
+    #bar {
+      position: fixed;
+      z-index: 120;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 100%;
+      background: var(--accent);
+      transform-origin: left;
+      transform: scaleX(0);
+      pointer-events: none;
+      transition: background-color 0.25s ease;
+    }
+    body.is-bug-mode #bar { background: var(--fail); }
+
+    /* Sticky Top Navigation */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+    .nav-brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-xs);
+    }
+    body.is-bug-mode .nav-brand-mark { background: var(--fail); }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav-link {
+      text-decoration: none;
+      color: var(--ink-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .nav-link:hover { background: var(--surface-muted); color: var(--ink); }
+    .nav-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--pass-soft);
+      border: 1px solid var(--pass-border);
+      color: var(--pass-dark);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .nav-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--pass);
+    }
+    body.is-bug-mode .nav-badge {
+      background: var(--fail-soft);
+      border-color: var(--fail-border);
+      color: var(--fail-dark);
+    }
+    body.is-bug-mode .nav-badge::before { background: var(--fail); }
+
+    /* Legacy decorative containers kept hidden for clean SaaS look */
+    .bg-ambient,
+    .bug-path-rail { display: none !important; }
+
+    /* Animation pause when tab hidden */
+    .is-tab-hidden .hero-loupe-group,
+    .is-tab-hidden .hero-bug-group,
+    .is-tab-hidden .hero-bug-mark,
+    .is-tab-hidden .hero-scan-line,
+    .is-tab-hidden .scan-beam { animation-play-state: paused !important; }
+
+    /* Sticky warning banner */
+    @keyframes banner-pulse-once {
+      0% { opacity: 0.92; transform: translateY(-2px); }
+      50% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes banner-flash-once {
+      0% { opacity: 0; }
+      35% { opacity: 0.14; }
+      100% { opacity: 0; }
+    }
+    .bug-warning-banner {
+      position: sticky;
+      top: 60px;
+      z-index: 90;
+      background: var(--fail-soft);
+      color: var(--fail-dark);
+      border-bottom: 1px solid var(--fail-border);
+      padding: 10px 24px;
+      overflow: hidden;
+    }
+    .bug-warning-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--fail);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .bug-warning-banner.is-pulsing { animation: banner-pulse-once 360ms var(--ease) 1; }
+    .bug-warning-banner.is-pulsing::after { animation: banner-flash-once 420ms ease-out 1; }
+    .bug-warning-row {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .bug-warning-row span::before {
+      content: "● ";
+      color: var(--fail);
+    }
+    .bug-warning-banner .arena-btn {
+      background: var(--surface);
+      color: var(--fail-dark);
+      border-color: var(--fail-border);
+      min-height: 34px;
+      padding: 0 14px;
+      font-size: 13px;
+      box-shadow: var(--shadow-xs);
+    }
+    .bug-warning-banner .arena-btn:hover:not(:disabled) {
+      background: #fee2e2;
+      border-color: var(--fail);
+    }
+
+    /* Main Page Container & Section Cards */
+    .page-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    section, header.arena-hero {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px 40px;
+      box-shadow: var(--shadow-sm);
+      scroll-margin-top: 88px;
+    }
+    section > *, header.arena-hero > * { position: relative; z-index: 2; }
+
+    .arena-levels {
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      display: grid;
+      gap: 20px;
+    }
+
+    .level-arena {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 36px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      scroll-margin-top: 88px;
+    }
+    .level-arena::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+    .arena-unit::before { background: var(--level-unit); }
+    .arena-integration::before { background: var(--level-integration); }
+    .arena-system::before { background: var(--level-system); }
+    .arena-acceptance::before { background: var(--level-acceptance); }
+
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+    .section-sub {
+      margin: 4px 0 22px;
+      font-size: 15px;
+      color: var(--ink-secondary);
+      max-width: 60ch;
+    }
+
+    /* Buttons */
+    .arena-btn, .filter-tab, .pipeline-chip {
+      position: relative;
+      appearance: none;
+      font: 600 14px var(--font-body);
+      letter-spacing: -0.005em;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      min-height: 40px;
+      padding: 0 16px;
+      cursor: pointer;
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: var(--shadow-xs);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.12s var(--ease);
+    }
+    .arena-btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-1px);
+    }
+    .arena-btn:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+    .arena-btn:focus-visible,
+    .filter-tab:focus-visible,
+    .pipeline-chip:focus-visible,
+    .ticket-card:focus-visible,
+    .result-row:focus-visible,
+    .show-password-toggle:focus-within,
+    .nav-link:focus-visible,
+    .nav-brand:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .arena-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-ghost-light,
+    .btn-ghost-dark {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-xs);
+    }
+    .btn-ghost-light:hover:not(:disabled),
+    .btn-ghost-dark:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: #94a3b8;
+      color: var(--ink);
+    }
+
+    .btn-sm { min-height: 36px; padding: 0 14px; font-size: 13px; border-radius: var(--radius-sm); }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .btn-run-indicator { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; }
+    .btn-run-indicator.is-pass { color: #d1fae5; }
+    .btn-run-indicator.is-fail { color: #fee2e2; }
+    @keyframes spin-360 { to { transform: rotate(360deg); } }
+    .run-spinner { width: 13px; height: 13px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: spin-360 650ms linear infinite; }
+
+    /* Hero section */
+    header.arena-hero {
+      padding: 48px 44px;
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+      gap: 44px;
+      align-items: center;
+    }
+    .hero-grid > * { min-width: 0; }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    body.is-bug-mode .hero-eyebrow {
+      background: var(--fail-soft);
+      border-color: var(--fail-border);
+      color: var(--fail-dark);
+    }
+    .hero-lead {
+      font-size: clamp(16px, 1.6vw, 18px);
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      margin: 14px 0 26px;
+      max-width: 48ch;
+    }
+    .hero-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .hero-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hero-meta-item strong {
+      color: var(--ink);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-svg-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+    .hero-svg { width: 100%; max-width: 440px; height: auto; display: block; margin: 0 auto; overflow: visible; }
+
+    /* Hero SVG loop: clean loupe scan */
+    @keyframes hero-loupe-scan {
+      0% { transform: translate(12px, 34px); }
+      20% { transform: translate(134px, 42px); }
+      38% { transform: translate(56px, 98px); }
+      52% { transform: translate(196px, 114px); }
+      64%, 84% { transform: translate(230px, 159px); }
+      100% { transform: translate(12px, 34px); }
+    }
+    @keyframes hero-scan-line {
+      0%, 8% { opacity: 0; transform: translateY(0); }
+      14% { opacity: 0.7; transform: translateY(0); }
+      50% { opacity: 0.7; transform: translateY(112px); }
+      58%, 100% { opacity: 0; transform: translateY(112px); }
+    }
+    @keyframes hero-bug-move {
+      0%, 56% { transform: translate(260px, 185px); }
+      62% { transform: translate(257px, 183px); }
+      66% { transform: translate(262px, 186px); }
+      70% { transform: translate(259px, 184px); }
+      74%, 100% { transform: translate(260px, 185px); }
+    }
+    @keyframes hero-bug-mark-pop {
+      0%, 58% { opacity: 0; transform: translate(286px, 215px) scale(0.7); }
+      64% { opacity: 1; transform: translate(286px, 215px) scale(1.08); }
+      70%, 84% { opacity: 1; transform: translate(286px, 215px) scale(1); }
+      92%, 100% { opacity: 0; transform: translate(286px, 215px) scale(0.9); }
+    }
+    .hero-loupe-group { animation: hero-loupe-scan 6s var(--ease) infinite; will-change: transform; }
+    .hero-scan-line { opacity: 0; animation: hero-scan-line 6s linear infinite; will-change: transform, opacity; }
+    .hero-bug-group { animation: hero-bug-move 6s ease-in-out infinite; will-change: transform; }
+    .hero-bug-mark { opacity: 0; animation: hero-bug-mark-pop 6s var(--ease) infinite; will-change: transform, opacity; }
+
+    /* Live App Section — simulated browser frame */
+    .demo-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: 36px;
+      align-items: start;
+    }
+    .demo-info-list {
+      margin: 18px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+    .demo-info-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .demo-info-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 8px;
+      flex-shrink: 0;
+    }
+    .panel {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    body.is-bug-mode .panel#app-card {
+      border-color: var(--fail-border);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1), var(--shadow-md);
+    }
+    .browser-chrome {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+    .browser-dots { display: flex; gap: 6px; }
+    .browser-dots span { width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; }
+    .browser-dots span:nth-child(1) { background: #f87171; }
+    .browser-dots span:nth-child(2) { background: #fbbf24; }
+    .browser-dots span:nth-child(3) { background: #34d399; }
+    .browser-url {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .browser-views { position: relative; overflow: hidden; padding: 26px 28px; }
+    .panel p { margin: 0 0 14px; font-weight: 500; color: var(--ink-secondary); font-size: 14px; }
+    @keyframes view-slide-in-right { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes view-slide-in-left { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: translateX(0); } }
+    .view-slide-in-right { animation: view-slide-in-right 240ms var(--ease) both; }
+    .view-slide-in-left { animation: view-slide-in-left 240ms var(--ease) both; }
+
+    .app-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .pill-input {
+      font: 500 14px var(--font-body);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      min-height: 40px;
+      padding: 0 12px;
+      background: var(--surface);
+      color: var(--ink);
+      min-width: 0;
+      width: 100%;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .pill-input::placeholder { color: #94a3b8; }
+    .pill-input:hover { border-color: #94a3b8; }
+    .pill-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .show-password-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .show-password-toggle input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
+
+    .calc-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .calc-head-row p { margin: 0; color: var(--ink); }
+
+    .message {
+      margin: 14px 0 0;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      font-size: 13.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+    }
+    .message.error { background: var(--fail-soft); color: var(--fail-dark); border-color: var(--fail-border); }
+    .message.success { background: var(--pass-soft); color: var(--pass-dark); border-color: var(--pass-border); }
+
+    .calc-result-bar {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .calc-result-bar .mono { font-size: 12px; font-weight: 600; letter-spacing: 0.05em; }
+    .calc-result-bar.is-negative { background: var(--fail-soft); border-color: var(--fail-border); color: var(--fail-dark); }
+    .calc-result-bar strong {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      display: inline-block;
+      transform-origin: right center;
+      transition: transform 0.18s var(--ease);
+    }
+    .calc-result-bar.is-negative strong { color: var(--fail-dark); }
+    .calc-result-bar strong.is-popping { transform: scale(1.12); }
+
+    @keyframes shake-anim { 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
+    .is-shaking { animation: shake-anim 0.35s 1; }
+
+    /* Arena Headers & 3D Flip Ticket Cards */
+    .arena-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px 24px;
+      margin-bottom: 24px;
+    }
+    .arena-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .arena-title-row h2 { margin: 0; }
+    .arena-desc { margin: 6px 0 0; font-size: 14.5px; color: var(--ink-secondary); max-width: 58ch; }
+    .arena-status-pill, .caught-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .arena-status-pill.is-passed { background: var(--pass-soft); color: var(--pass-dark); border-color: var(--pass-border); }
+    .arena-status-pill.is-failed { background: var(--fail-soft); color: var(--fail-dark); border-color: var(--fail-border); }
+    .arena-status-pill.is-running { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .caught-badge { background: var(--fail); color: #ffffff; border-color: var(--fail); }
+
+    .arena-tickets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .ticket-card {
+      --tilt-x: 0deg;
+      --tilt-y: 0deg;
+      height: 176px;
+      perspective: 900px;
+      cursor: pointer;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+      transition: transform 0.2s var(--ease);
+    }
+    .ticket-card:hover { z-index: 3; }
+    .ticket-card.is-tilting { transition: transform 0.06s linear; }
+    .ticket-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.55s var(--ease);
+    }
+    .ticket-card.is-flipped .ticket-inner { transform: rotateY(180deg); }
+    .ticket-face {
+      position: absolute;
+      inset: 0;
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .ticket-card:hover .ticket-face {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+    .ticket-card.is-active-test { transform: perspective(900px) translateY(-3px); z-index: 5; }
+    .ticket-card.is-active-test .ticket-face {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15), var(--shadow-md);
+    }
+    .ticket-back { transform: rotateY(180deg); }
+    .ticket-back.is-pass {
+      background: var(--pass-soft);
+      border-color: var(--pass-border);
+      color: var(--pass-dark);
+    }
+    .ticket-back.is-fail {
+      background: var(--fail-soft);
+      border-color: var(--fail-border);
+      color: var(--fail-dark);
+    }
+    .ticket-back.is-fail .ticket-meta {
+      color: var(--fail-dark);
+      border-top-color: rgba(220, 38, 38, 0.2);
+    }
+    .ticket-back.is-pass .ticket-meta {
+      color: var(--pass-dark);
+      border-top-color: rgba(5, 150, 105, 0.2);
+    }
+
+    .ticket-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .test-id { font-weight: 700; font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .ticket-pending { font-family: var(--font-mono); font-size: 11px; font-weight: 500; text-transform: uppercase; color: var(--ink-muted); }
+    .ticket-desc { margin: 8px 0; font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--ink); }
+    .ticket-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    @keyframes ticket-pop-pass { 0% { scale: 1; } 50% { scale: 1.02; } 100% { scale: 1; } }
+    .ticket-card.is-pop-pass { animation: ticket-pop-pass 0.3s var(--ease); }
+    .ticket-card.is-pop-fail { animation: shake-anim 0.35s 1; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+    }
+    .status-pass { background: var(--pass-soft); color: var(--pass-dark); border-color: var(--pass-border); }
+    .status-fail { background: var(--fail-soft); color: var(--fail-dark); border-color: var(--fail-border); }
+
+    /* Custom Test Builder (inside Unit Arena) */
+    .custom-test-builder {
+      margin-top: 24px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+    }
+    .custom-builder-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .custom-builder-head h3 { margin: 0; font-size: 15px; font-weight: 600; }
+    .custom-builder-badge {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+    .custom-builder-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: end; }
+    .custom-field { display: flex; flex-direction: column; gap: 5px; }
+    .custom-field label { font-size: 12px; font-weight: 600; color: var(--ink-secondary); }
+    .custom-field input {
+      width: 100%;
+      font: 500 14px var(--font-mono);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      min-height: 38px;
+      padding: 0 12px;
+      background: var(--surface);
+      color: var(--ink);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .custom-field input:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .why-fail-box summary:focus-visible { outline: 2px solid var(--fail); outline-offset: 2px; border-radius: 4px; }
+    .custom-builder-actions { display: flex; gap: 8px; }
+    .custom-test-results { margin-top: 12px; display: grid; gap: 8px; }
+    .custom-result-item {
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      display: grid;
+      gap: 6px;
+      font-size: 13.5px;
+    }
+    .custom-result-item.is-pass { background: var(--pass-soft); border-color: var(--pass-border); color: var(--pass-dark); }
+    .custom-result-item.is-fail { background: var(--fail-soft); border-color: var(--fail-border); color: var(--fail-dark); }
+    .custom-result-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-weight: 600; }
+    .custom-empty-note { margin: 12px 0 0; font-size: 13px; color: var(--ink-muted); }
+
+    /* Scoreboard Dashboard */
+    .scoreboard-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .scoreboard-head h2 { margin: 0; }
+    .scoreboard-head .section-sub { margin: 4px 0 0; }
+
+    .controls-toolbar {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .bug-toggles-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .bug-toggle-lg {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 38px;
+      padding: 0 12px 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 500;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: var(--shadow-xs);
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+    .bug-toggle-lg:hover:not(.is-disabled) { border-color: #94a3b8; }
+    .bug-toggle-lg.is-bug-active {
+      background: var(--fail-soft);
+      border-color: var(--fail-border);
+      color: var(--fail-dark);
+    }
+    .bug-toggle-lg.is-disabled { opacity: 0.55; cursor: not-allowed; }
+    .bug-toggle-lg code { background: var(--surface-muted); border-color: var(--border); font-size: 12px; }
+    .bug-toggle-lg.is-bug-active code { background: #fee2e2; border-color: var(--fail-border); color: var(--fail-dark); }
+
+    .switch-input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+    .switch-track {
+      position: relative;
+      width: 34px;
+      height: 20px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      flex-shrink: 0;
+      transition: background-color 0.16s ease;
+    }
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+      transition: transform 0.16s var(--ease);
+    }
+    .switch-input:checked + .switch-track { background: var(--fail); }
+    .switch-input:checked + .switch-track::after { transform: translateX(14px); }
+    .switch-input:focus-visible + .switch-track { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Telemetry Grid: Donut + Stats + Terminal */
+    .score-hero-row {
+      display: grid;
+      grid-template-columns: auto minmax(220px, 0.85fr) minmax(0, 1.35fr);
+      gap: 28px;
+      align-items: center;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      margin-bottom: 18px;
+    }
+    .donut-svg { width: 148px; height: 148px; flex-shrink: 0; display: block; }
+    #donut-pass-arc, #donut-fail-arc { transition: stroke-dasharray 460ms var(--ease), stroke-dashoffset 460ms var(--ease); }
+    #donut-pct-text { transform-box: fill-box; transform-origin: center; transition: transform 200ms var(--ease); font-variant-numeric: tabular-nums; }
+    #donut-pct-text.is-popping { transform: scale(1.1); }
+
+    .score-stats-col { display: grid; gap: 8px; }
+    .score-big-rate {
+      font-family: var(--font-head);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+    .score-status-sub { margin: 0; font-size: 16px; font-weight: 600; color: var(--ink-secondary); }
+    .score-mini-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .stat-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-pill strong { color: var(--ink); }
+    .stat-pill.is-pass { background: var(--pass-soft); border-color: var(--pass-border); color: var(--pass-dark); }
+    .stat-pill.is-pass strong { color: var(--pass-dark); }
+    .stat-pill.is-fail { background: var(--fail-soft); border-color: var(--fail-border); color: var(--fail-dark); }
+    .stat-pill.is-fail strong { color: var(--fail-dark); }
+    .score-meta-line { font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+
+    /* Sleek dark-slate terminal log */
+    .terminal-panel {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-md);
+      border: 1px solid #1e293b;
+      padding: 14px 18px;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+    }
+    .terminal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #94a3b8;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .terminal-head-left { display: inline-flex; align-items: center; gap: 8px; }
+    .terminal-dots { display: inline-flex; gap: 5px; }
+    .terminal-dots span { width: 8px; height: 8px; border-radius: 50%; background: #334155; }
+    .terminal-dots span:nth-child(1) { background: #ef4444; }
+    .terminal-dots span:nth-child(2) { background: #f59e0b; }
+    .terminal-dots span:nth-child(3) { background: #10b981; }
+    .terminal-output {
+      margin: 0;
+      font: 12.5px/1.75 var(--font-mono);
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+    .term-line { display: block; }
+    .term-line.is-pass { color: #34d399; }
+    .term-line.is-fail { color: #f87171; }
+    @keyframes cursor-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    .term-line.is-typing::after { content: "8B"; margin-left: 2px; color: #60a5fa; animation: cursor-blink 500ms step-end infinite; }
+
+    /* Progress bar */
+    .progress-track {
+      position: relative;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .progress-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 240ms var(--ease), background-color 220ms ease;
+    }
+    .progress-fill.is-all-pass { background: var(--pass); }
+    .progress-fill.is-has-fail { background: var(--fail); }
+    @keyframes scan-beam-sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(420%); } }
+    .scan-beam { position: absolute; inset: 0 auto 0 0; width: 26%; background: rgba(255, 255, 255, 0.55); animation: scan-beam-sweep 950ms linear infinite; will-change: transform; }
+
+    /* Pipeline stage strip */
+    .pipeline-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .pipeline-chip {
+      position: relative;
+      overflow: hidden;
+      justify-content: space-between;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      min-height: 46px;
+      padding: 0 14px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-xs);
+    }
+    .pipeline-chip:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+    .pipeline-chip > :not(.pipeline-fill) { position: relative; z-index: 1; }
+    .pipeline-chip strong { font-weight: 600; }
+    .pipeline-chip .mono { font-size: 11.5px; color: var(--ink-muted); margin-left: 4px; }
+    .pipeline-fill {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: rgba(37, 99, 235, 0.08);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 320ms var(--ease), background-color 220ms ease;
+      pointer-events: none;
+    }
+    .pipeline-chip.is-passed .pipeline-fill { background: rgba(5, 150, 105, 0.1); }
+    .pipeline-chip.is-passed { border-color: var(--pass-border); }
+    .pipeline-chip.is-failed .pipeline-fill { background: rgba(220, 38, 38, 0.09); }
+    .pipeline-chip.is-failed { border-color: var(--fail-border); }
+    .pipeline-chip.is-filtered {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+    .chip-state { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; font-weight: 600; color: var(--ink-muted); }
+    .pipeline-chip.is-passed .chip-state { color: var(--pass-dark); }
+    .pipeline-chip.is-failed .chip-state { color: var(--fail-dark); }
+
+    .test-summary {
+      margin: 0 0 16px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid transparent;
+    }
+    .test-summary.all-pass { background: var(--pass-soft); color: var(--pass-dark); border-color: var(--pass-border); }
+    .test-summary.has-fail { background: var(--fail-soft); color: var(--fail-dark); border-color: var(--fail-border); }
+
+    /* Filter tabs */
+    .filter-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .filter-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .filter-tab {
+      min-height: 32px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-secondary);
+      border: none;
+      box-shadow: none;
+    }
+    .filter-tab:hover:not(:disabled) { color: var(--ink); background: rgba(255, 255, 255, 0.55); }
+    .filter-tab.is-active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: var(--shadow-xs);
+    }
+    .active-level-filter { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-secondary); }
+
+    .empty-state {
+      padding: 40px 24px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      text-align: center;
+      color: var(--ink-secondary);
+      font-size: 14px;
+    }
+
+    /* Results Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow-xs);
+    }
+    table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+    th {
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    @keyframes row-slide-in { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes detail-expand-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    .result-row { cursor: pointer; transition: background-color 0.12s ease; }
+    .result-row.is-entering { animation: row-slide-in 240ms var(--ease) both; }
+    .result-row:hover { background: var(--surface-subtle); }
+    .detail-row td { background: #0f172a; color: #e2e8f0; font-size: 13px; border-bottom: 1px solid #1e293b; }
+    .detail-row.is-expanding td { animation: detail-expand-in 180ms var(--ease) both; }
+
+    .level-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+    .level-unit { background: var(--level-unit-soft); color: var(--level-unit); border-color: var(--level-unit-border); }
+    .level-integration { background: var(--level-integration-soft); color: var(--level-integration); border-color: var(--level-integration-border); }
+    .level-system { background: var(--level-system-soft); color: var(--level-system); border-color: var(--level-system-border); }
+    .level-acceptance { background: var(--level-acceptance-soft); color: var(--level-acceptance); border-color: var(--level-acceptance-border); }
+
+    .failure-explain-row td { background: var(--fail-soft); padding: 10px 16px 14px; }
+    .why-fail-box {
+      border: 1px solid var(--fail-border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 10px 14px;
+    }
+    .why-fail-box summary {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--fail-dark);
+      cursor: pointer;
+      list-style-position: inside;
+    }
+    .why-fail-body {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 6px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+    .why-fail-meta { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 12px; color: var(--fail-dark); font-weight: 500; }
+    .why-fail-code {
+      display: block;
+      margin: 2px 0 0;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    /* Footer */
+    .site-footer {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px 40px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* Line reveals */
+    .line-wrap { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+    .line-inner { display: block; transform: translateY(100%); opacity: 0; transition: transform 0.5s var(--ease), opacity 0.45s var(--ease); }
+    .is-inview .line-inner { transform: translateY(0); opacity: 1; }
+
+    /* Toasts */
+    .toast-container { position: fixed; right: 20px; bottom: 20px; z-index: 120; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast {
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--ink);
+      color: #ffffff;
+      border: 1px solid #334155;
+      box-shadow: var(--shadow-lg);
+      font-weight: 500;
+      font-size: 13.5px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+    .toast.error { background: var(--fail); border-color: var(--fail-dark); color: #ffffff; }
+    .toast.is-visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1023px) {
+      .hero-grid,
+      .demo-layout { grid-template-columns: 1fr; }
+      .score-hero-row { grid-template-columns: auto 1fr; }
+      .terminal-panel { grid-column: 1 / -1; }
+      .pipeline-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .custom-builder-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .custom-builder-actions { grid-column: 1 / -1; }
+    }
+    @media (max-width: 639px) {
+      .nav-links { display: none; }
+      .page-shell { padding: 16px 14px 48px; gap: 16px; }
+      section, header.arena-hero, .level-arena { padding: 24px 20px; border-radius: var(--radius-md); }
+      .app-form-grid { grid-template-columns: 1fr; }
+      .score-hero-row { grid-template-columns: 1fr; justify-items: start; }
+      .pipeline-strip, .custom-builder-form { grid-template-columns: 1fr; }
+      .arena-tickets-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+      html { scroll-behavior: auto; }
+      .hero-loupe-group { transform: translate(230px, 159px); }
+      .hero-bug-group { transform: translate(260px, 185px); }
+      .hero-bug-mark { opacity: 1; transform: translate(286px, 215px) scale(1); }
+      .hero-scan-line { opacity: 0; }
+      .ticket-card { transform: none !important; }
+      .term-line.is-typing::after { display: none; }
+      .line-inner { transform: none !important; opacity: 1 !important; }
+    }
+
+    /* Theme Toggle Button */
+    .theme-toggle-btn {
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-xs);
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .theme-toggle-btn:hover {
+      background: var(--surface-muted);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+    .theme-toggle-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .theme-toggle-btn .icon-sun { display: none; }
+    .theme-toggle-btn .icon-moon { display: block; }
+    html[data-theme="dark"] .theme-toggle-btn .icon-sun { display: block; }
+    html[data-theme="dark"] .theme-toggle-btn .icon-moon { display: none; }
+
+    /* Dark Mode Design Tokens (Linear / GitHub Dark inspired) */
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-subtle: #0f172a;
+      --surface-muted: #1e293b;
+      --border: #243044;
+      --border-strong: #334155;
+      --ink: #f1f5f9;
+      --ink-secondary: #cbd5e1;
+      --ink-muted: #94a3b8;
+
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-border: rgba(59, 130, 246, 0.35);
+
+      --pass: #10b981;
+      --pass-dark: #6ee7b7;
+      --pass-soft: rgba(16, 185, 129, 0.14);
+      --pass-border: rgba(16, 185, 129, 0.35);
+
+      --fail: #ef4444;
+      --fail-dark: #fca5a5;
+      --fail-soft: rgba(239, 68, 68, 0.14);
+      --fail-border: rgba(239, 68, 68, 0.38);
+
+      --warn: #f59e0b;
+      --warn-dark: #fcd34d;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(245, 158, 11, 0.35);
+
+      --level-unit: #60a5fa;
+      --level-unit-soft: rgba(59, 130, 246, 0.14);
+      --level-unit-border: rgba(96, 165, 250, 0.35);
+      --level-integration: #2dd4bf;
+      --level-integration-soft: rgba(20, 184, 166, 0.14);
+      --level-integration-border: rgba(45, 212, 191, 0.35);
+      --level-system: #fbbf24;
+      --level-system-soft: rgba(245, 158, 11, 0.14);
+      --level-system-border: rgba(251, 191, 36, 0.35);
+      --level-acceptance: #a78bfa;
+      --level-acceptance-soft: rgba(139, 92, 246, 0.16);
+      --level-acceptance-border: rgba(167, 139, 250, 0.38);
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.24);
+      --shadow-md: 0 6px 20px -4px rgba(0, 0, 0, 0.45), 0 2px 6px -1px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 14px 36px -6px rgba(0, 0, 0, 0.55), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="dark"] body {
+      background-image: radial-gradient(#1e293b 1px, transparent 1px);
+    }
+    html[data-theme="dark"] body.is-bug-mode {
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+    }
+    html[data-theme="dark"] .top-nav {
+      background: rgba(11, 17, 32, 0.85);
+    }
+    html[data-theme="dark"] .nav-brand-mark {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    html[data-theme="dark"] body.is-bug-mode .nav-brand-mark {
+      background: var(--fail);
+      color: #ffffff;
+    }
+    html[data-theme="dark"] header.arena-hero {
+      background: linear-gradient(135deg, #111827 0%, #0f172a 100%);
+    }
+    html[data-theme="dark"] .btn-ghost-light:hover:not(:disabled),
+    html[data-theme="dark"] .btn-ghost-dark:hover:not(:disabled) {
+      background: var(--surface-muted);
+      border-color: #475569;
+      color: var(--ink);
+    }
+    html[data-theme="dark"] .bug-warning-banner .arena-btn:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: var(--fail);
+    }
+    html[data-theme="dark"] .bug-toggle-lg:hover:not(.is-disabled) {
+      border-color: #475569;
+    }
+    html[data-theme="dark"] .bug-toggle-lg.is-bug-active code {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--fail-border);
+      color: var(--fail-dark);
+    }
+    html[data-theme="dark"] .switch-track {
+      background: #334155;
+    }
+    html[data-theme="dark"] .pill-input::placeholder {
+      color: #64748b;
+    }
+    html[data-theme="dark"] .pill-input:hover {
+      border-color: #475569;
+    }
+    html[data-theme="dark"] .pill-input:focus {
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.24);
+    }
+    html[data-theme="dark"] .custom-field input:focus-visible {
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.24);
+    }
+    html[data-theme="dark"] .ticket-card.is-active-test .ticket-face {
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.24), var(--shadow-md);
+    }
+    html[data-theme="dark"] .ticket-back.is-pass .ticket-meta {
+      border-top-color: rgba(16, 185, 129, 0.3);
+    }
+    html[data-theme="dark"] .ticket-back.is-fail .ticket-meta {
+      border-top-color: rgba(239, 68, 68, 0.3);
+    }
+    html[data-theme="dark"] .filter-tab:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    html[data-theme="dark"] .filter-tab.is-active {
+      background: #334155;
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .terminal-panel {
+      background: #070b14;
+      border-color: #1e293b;
+    }
+    html[data-theme="dark"] .detail-row td {
+      background: #070b14;
+      border-bottom-color: #1e293b;
+    }
+    html[data-theme="dark"] .why-fail-code {
+      background: #070b14;
+      border: 1px solid #1e293b;
+    }
+    html[data-theme="dark"] .toast {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+
+    /* Donut chart theme-aware strokes & label */
+    #donut-chart > circle:first-child { stroke: #e2e8f0; }
+    #donut-pct-text { fill: #0f172a; }
+    html[data-theme="dark"] #donut-chart > circle:first-child { stroke: #243044; }
+    html[data-theme="dark"] #donut-pct-text { fill: #f1f5f9; }
+    html[data-theme="dark"] #donut-pass-arc { stroke: #10b981; }
+    html[data-theme="dark"] #donut-fail-arc { stroke: #ef4444; }
+
+    /* Hero SVG dark mode adaptation */
+    html[data-theme="dark"] #hero-svg rect[fill="#f8fafc"] { fill: #0f172a; stroke: #243044; }
+    html[data-theme="dark"] #hero-svg line[stroke="#e2e8f0"] { stroke: #243044; }
+    html[data-theme="dark"] #hero-svg line[stroke="#cbd5e1"] { stroke: #334155; }
+    html[data-theme="dark"] #hero-svg line[stroke="#0f172a"] { stroke: #e2e8f0; }
+    html[data-theme="dark"] #hero-svg text[fill="#64748b"] { fill: #94a3b8; }
+    html[data-theme="dark"] #hero-svg rect[fill="#fef2f2"] { fill: rgba(239, 68, 68, 0.16); stroke: rgba(239, 68, 68, 0.4); }
+    html[data-theme="dark"] .hero-loupe-group circle { fill: rgba(59, 130, 246, 0.14); stroke: #60a5fa; }
+  </style>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("testing-arena-theme");
+        var theme = saved === "dark" || saved === "light"
+          ? saved
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+</head>
+<body data-section-theme="light">
+  <div id="bar" aria-hidden="true"></div>
+  <div id="bg-ambient" class="bg-ambient" aria-hidden="true">
+    <div id="objs"></div>
+  </div>
+  <div id="bug-path-rail" class="bug-path-rail" aria-hidden="true">
+    <div id="scroll-bug" class="scroll-bug"></div>
+  </div>
+
+  <!-- Top Navigation -->
+  <nav class="top-nav" aria-label="Primary navigation">
+    <div class="top-nav-inner">
+      <a class="nav-brand" href="#hero-section">
+        <span class="nav-brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8.5L6.2 11.7L13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>Testing Arena</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-link" href="#demo-section">Live App</a>
+        <a class="nav-link" href="#levels-section">Test Suites</a>
+        <a class="nav-link" href="#scoreboard-section">Scoreboard</a>
+      </div>
+      <div class="nav-meta">
+        <span id="header-check-count" class="nav-badge">8 Live Checks</span>
+        <button id="theme-toggle-btn" class="theme-toggle-btn" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Toggle light/dark mode">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sticky bug warning banner -->
+  <div id="bug-warning-banner" class="bug-warning-banner" role="status" aria-live="polite" hidden>
+    <div class="bug-warning-row">
+      <span id="bug-warning-text">Fault injection active.</span>
+      <a class="arena-btn" href="#scoreboard-section">Manage bug toggles</a>
+    </div>
+  </div>
+
+  <main class="page-shell">
+    <!-- SECTION 1: HERO -->
+    <header id="hero-section" class="arena-hero" data-section data-theme="light">
+      <div class="hero-grid">
+        <div>
+          <span class="hero-eyebrow">Interactive QA Lab · v2.0</span>
+          <h1 class="line-reveal">Software Testing,<br>Verified Live.</h1>
+          <p class="hero-lead">Exercise real application logic across Unit, Integration, System, and Acceptance suites — with isolated sessions, injectable defects, and instant root-cause diagnostics.</p>
+          <div class="row">
+            <a class="arena-btn" href="#scoreboard-section">Open scoreboard</a>
+            <a class="arena-btn btn-ghost-light" href="#demo-section">Try live app</a>
+          </div>
+          <div class="hero-meta-row">
+            <span class="hero-meta-item"><strong>4</strong> Testing Levels</span>
+            <span class="hero-meta-item"><strong>8</strong> Automated Checks</span>
+            <span class="hero-meta-item"><strong>3</strong> Fault Switches</span>
+            <span class="hero-meta-item">Demo: <code>student</code> / <code>test123</code></span>
+          </div>
+        </div>
+
+        <div class="hero-svg-card">
+          <svg id="hero-svg" class="hero-svg" viewBox="0 0 420 280" role="img" aria-label="Animated code scanner inspecting source lines and flagging a defect">
+            <rect x="16" y="16" width="306" height="222" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"></rect>
+            <line x1="16" y1="48" x2="322" y2="48" stroke="#e2e8f0" stroke-width="1.5"></line>
+            <circle cx="36" cy="32" r="4.5" fill="#f87171"></circle>
+            <circle cx="52" cy="32" r="4.5" fill="#fbbf24"></circle>
+            <circle cx="68" cy="32" r="4.5" fill="#34d399"></circle>
+            <text x="86" y="36" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748b">app.spec.js</text>
+
+            <line x1="38" y1="78" x2="176" y2="78" stroke="#2563eb" stroke-width="7" stroke-linecap="round" opacity="0.85"></line>
+            <line x1="38" y1="104" x2="256" y2="104" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"></line>
+            <line x1="56" y1="130" x2="222" y2="130" stroke="#0d9488" stroke-width="6" stroke-linecap="round" opacity="0.8"></line>
+            <line x1="56" y1="156" x2="268" y2="156" stroke="#64748b" stroke-width="6" stroke-linecap="round" opacity="0.65"></line>
+            <line x1="38" y1="182" x2="190" y2="182" stroke="#7c3aed" stroke-width="7" stroke-linecap="round" opacity="0.8"></line>
+            <line x1="38" y1="208" x2="146" y2="208" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"></line>
+
+            <rect class="hero-scan-line" x="24" y="64" width="290" height="4" rx="2" fill="#2563eb" fill-opacity="0.45"></rect>
+
+            <g id="hero-bug-group" class="hero-bug-group" transform="translate(260, 185)">
+              <rect x="4" y="8" width="44" height="44" rx="10" fill="#fef2f2" stroke="#fecaca" stroke-width="1.5"></rect>
+              <circle cx="26" cy="30" r="10" fill="none" stroke="#dc2626" stroke-width="2"></circle>
+              <line x1="26" y1="24" x2="26" y2="31" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"></line>
+              <circle cx="26" cy="35.5" r="1.4" fill="#dc2626"></circle>
+            </g>
+
+            <g id="hero-bug-mark" class="hero-bug-mark" transform="translate(286, 215)">
+              <circle cx="0" cy="0" r="28" fill="rgba(220,38,38,0.08)" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"></circle>
+            </g>
+
+            <g id="hero-loupe-group" class="hero-loupe-group" transform="translate(230, 88)">
+              <circle cx="56" cy="56" r="40" fill="rgba(37,99,235,0.08)" stroke="#2563eb" stroke-width="3"></circle>
+              <line x1="85" y1="85" x2="132" y2="132" stroke="#0f172a" stroke-width="6" stroke-linecap="round"></line>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 2: LIVE APP -->
+    <section id="demo-section" data-section data-theme="light" aria-labelledby="demo-heading">
+      <div class="demo-layout">
+        <div>
+          <span class="section-eyebrow">System Under Test</span>
+          <h2 id="demo-heading" class="line-reveal">Live application</h2>
+          <p class="section-sub">Interact directly with the authentication and calculator flows. Automated tests run against detached, isolated in-memory sessions so your manual state is never overwritten.</p>
+          <ul class="demo-info-list">
+            <li><span class="demo-info-dot" aria-hidden="true"></span><span>Sign in using demo credentials <code>student</code> / <code>test123</code></span></li>
+            <li><span class="demo-info-dot" aria-hidden="true"></span><span>Input validation handled by <code>parseCalculatorInputs()</code></span></li>
+            <li><span class="demo-info-dot" aria-hidden="true"></span><span>Toggle fault switches in the Scoreboard to see failures live</span></li>
+          </ul>
+        </div>
+
+        <div id="app-card" class="panel">
+          <div class="browser-chrome" aria-hidden="true">
+            <div class="browser-dots"><span></span><span></span><span></span></div>
+            <div class="browser-url">app.testing-arena.local/session</div>
+          </div>
+          <div class="browser-views">
+            <div id="login-section" aria-labelledby="login-heading">
+              <p id="login-heading">Sign in with <code>student</code> / <code>test123</code></p>
+              <form id="login-form" class="app-form-grid" novalidate>
+                <input id="username" class="pill-input" name="username" type="text" autocomplete="username" aria-label="Username" placeholder="Username">
+                <input id="password" class="pill-input" name="password" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password">
+                <button id="login-btn" class="arena-btn" type="submit">Log in</button>
+              </form>
+              <label class="show-password-toggle" for="show-password-checkbox">
+                <input id="show-password-checkbox" type="checkbox">
+                <span>Show password</span>
+              </label>
+              <p id="login-message" class="message" role="alert" aria-live="polite" hidden></p>
+            </div>
+
+            <div id="calculator-section" aria-labelledby="calc-heading" hidden>
+              <div class="calc-head-row">
+                <p id="calc-heading">Signed in as <strong id="welcome-user"></strong></p>
+                <button id="logout-btn" class="arena-btn btn-ghost-dark btn-sm" type="button">Log out</button>
+              </div>
+              <form id="calc-form" class="app-form-grid" novalidate>
+                <input id="num-x" class="pill-input" name="x" type="number" step="any" aria-label="First number" placeholder="First number">
+                <input id="num-y" class="pill-input" name="y" type="number" step="any" aria-label="Second number" placeholder="Second number">
+                <button id="calc-btn" class="arena-btn" type="submit">Add</button>
+              </form>
+              <p id="calc-message" class="message" role="alert" aria-live="polite" hidden></p>
+              <div id="calc-result" class="calc-result-bar" aria-live="polite">
+                <span class="mono">RESULT</span>
+                <strong id="result-value">—</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: FOUR LEVEL ARENAS -->
+    <section id="levels-section" class="arena-levels" aria-label="Four testing level suites">
+      <!-- Unit Arena -->
+      <article id="block-unit" class="level-arena arena-unit" data-section data-theme="light" data-level-block="unit">
+        <div class="arena-header">
+          <div>
+            <div class="arena-title-row">
+              <h2 class="line-reveal">Unit Tests</h2>
+              <span id="block-status-unit" class="arena-status-pill">Not run</span>
+              <span id="caught-unit" class="caught-badge" hidden>Bug Caught</span>
+            </div>
+            <p class="arena-desc">Tests <code>add(x, y)</code> in complete isolation from the UI layer.</p>
+          </div>
+          <div class="row">
+            <button id="run-unit-btn" class="arena-btn btn-sm" type="button" data-run-btn>
+              <span class="btn-run-indicator" data-run-indicator hidden></span>
+              <span>Run unit</span>
+            </button>
+            <button class="arena-btn btn-ghost-light btn-sm" type="button" data-view-level="unit">Filter scoreboard</button>
+          </div>
+        </div>
+        <div id="arena-tickets-unit" class="arena-tickets-grid"></div>
+
+        <div id="custom-test-builder" class="custom-test-builder" aria-labelledby="custom-builder-heading">
+          <div class="custom-builder-head">
+            <h3 id="custom-builder-heading">Custom Unit Assertion</h3>
+            <span class="custom-builder-badge">calls real add(x, y) · isolated from official 8</span>
+          </div>
+          <form id="custom-test-form" class="custom-builder-form" novalidate>
+            <div class="custom-field">
+              <label for="custom-x">First (x)</label>
+              <input id="custom-x" name="custom-x" type="text" inputmode="decimal" placeholder="5">
+            </div>
+            <div class="custom-field">
+              <label for="custom-y">Second (y)</label>
+              <input id="custom-y" name="custom-y" type="text" inputmode="decimal" placeholder="3">
+            </div>
+            <div class="custom-field">
+              <label for="custom-expected">Expected</label>
+              <input id="custom-expected" name="custom-expected" type="text" inputmode="decimal" placeholder="8">
+            </div>
+            <div class="custom-builder-actions">
+              <button id="run-custom-test-btn" class="arena-btn btn-sm" type="submit">Run</button>
+              <button id="clear-custom-tests-btn" class="arena-btn btn-ghost-dark btn-sm" type="button">Clear</button>
+            </div>
+          </form>
+          <p id="custom-test-message" class="message" role="alert" aria-live="polite" hidden></p>
+          <p id="custom-empty-note" class="custom-empty-note">Enter x, y, and an expected value to run an ad-hoc check against the real add() function.</p>
+          <div id="custom-test-results" class="custom-test-results" aria-live="polite"></div>
+        </div>
+      </article>
+
+      <!-- Integration Arena -->
+      <article id="block-integration" class="level-arena arena-integration" data-section data-theme="light" data-level-block="integration">
+        <div class="arena-header">
+          <div>
+            <div class="arena-title-row">
+              <h2 class="line-reveal">Integration Tests</h2>
+              <span id="block-status-integration" class="arena-status-pill">Not run</span>
+              <span id="caught-integration" class="caught-badge" hidden>Bug Caught</span>
+            </div>
+            <p class="arena-desc">Submits the real login form to verify event handlers and <code>auth()</code> together.</p>
+          </div>
+          <div class="row">
+            <button id="run-integration-btn" class="arena-btn btn-sm" type="button" data-run-btn>
+              <span class="btn-run-indicator" data-run-indicator hidden></span>
+              <span>Run integration</span>
+            </button>
+            <button class="arena-btn btn-ghost-dark btn-sm" type="button" data-view-level="integration">Filter scoreboard</button>
+          </div>
+        </div>
+        <div id="arena-tickets-integration" class="arena-tickets-grid"></div>
+      </article>
+
+      <!-- System Arena -->
+      <article id="block-system" class="level-arena arena-system" data-section data-theme="light" data-level-block="system">
+        <div class="arena-header">
+          <div>
+            <div class="arena-title-row">
+              <h2 class="line-reveal">System Tests</h2>
+              <span id="block-status-system" class="arena-status-pill">Not run</span>
+              <span id="caught-system" class="caught-badge" hidden>Bug Caught</span>
+            </div>
+            <p class="arena-desc">End-to-end flow: log in, open the calculator, enter <code>4 + 6</code>, and assert <code>10</code>.</p>
+          </div>
+          <div class="row">
+            <button id="run-system-btn" class="arena-btn btn-sm" type="button" data-run-btn>
+              <span class="btn-run-indicator" data-run-indicator hidden></span>
+              <span>Run system</span>
+            </button>
+            <button class="arena-btn btn-ghost-dark btn-sm" type="button" data-view-level="system">Filter scoreboard</button>
+          </div>
+        </div>
+        <div id="arena-tickets-system" class="arena-tickets-grid"></div>
+      </article>
+
+      <!-- Acceptance Arena -->
+      <article id="block-acceptance" class="level-arena arena-acceptance" data-section data-theme="light" data-level-block="acceptance">
+        <div class="arena-header">
+          <div>
+            <div class="arena-title-row">
+              <h2 class="line-reveal">Acceptance Tests</h2>
+              <span id="block-status-acceptance" class="arena-status-pill">Not run</span>
+              <span id="caught-acceptance" class="caught-badge" hidden>Bug Caught</span>
+            </div>
+            <p class="arena-desc">Verifies empty credentials display <code>"Missing fields"</code> and keep the calculator gated.</p>
+          </div>
+          <div class="row">
+            <button id="run-acceptance-btn" class="arena-btn btn-sm" type="button" data-run-btn>
+              <span class="btn-run-indicator" data-run-indicator hidden></span>
+              <span>Run acceptance</span>
+            </button>
+            <button class="arena-btn btn-ghost-dark btn-sm" type="button" data-view-level="acceptance">Filter scoreboard</button>
+          </div>
+        </div>
+        <div id="arena-tickets-acceptance" class="arena-tickets-grid"></div>
+      </article>
+    </section>
+
+    <!-- SECTION 4: SCOREBOARD -->
+    <section id="scoreboard-section" data-section data-theme="light" aria-labelledby="test-heading">
+      <div class="scoreboard-head">
+        <div>
+          <span class="section-eyebrow">Telemetry &amp; Diagnostics</span>
+          <h2 id="test-heading" class="line-reveal">Scoreboard</h2>
+          <p class="section-sub">Toggle injectable faults, execute the full suite, and inspect failure root causes.</p>
+        </div>
+      </div>
+
+      <div class="controls-toolbar">
+        <div class="bug-toggles-row" role="group" aria-label="Injectable bug switches">
+          <label id="bug-toggle-card" class="bug-toggle-lg" for="inject-bug-checkbox">
+            <input id="inject-bug-checkbox" class="switch-input" type="checkbox" role="switch">
+            <span class="switch-track" aria-hidden="true"></span>
+            <span class="switch-label-text">Bug in <code>add()</code></span>
+          </label>
+          <label id="auth-bug-toggle-card" class="bug-toggle-lg" for="inject-auth-bug-checkbox">
+            <input id="inject-auth-bug-checkbox" class="switch-input" type="checkbox" role="switch">
+            <span class="switch-track" aria-hidden="true"></span>
+            <span class="switch-label-text">Any password for <code>student</code></span>
+          </label>
+          <label id="gate-bug-toggle-card" class="bug-toggle-lg" for="inject-gate-bug-checkbox">
+            <input id="inject-gate-bug-checkbox" class="switch-input" type="checkbox" role="switch">
+            <span class="switch-track" aria-hidden="true"></span>
+            <span class="switch-label-text">Calculator opens on fail</span>
+          </label>
+        </div>
+
+        <div class="row">
+          <button id="run-tests-btn" class="arena-btn" type="button" data-run-btn>
+            <span class="btn-run-indicator" data-run-indicator hidden></span>
+            <span>Run all tests</span>
+          </button>
+          <button id="reset-btn" class="arena-btn btn-ghost-light" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="score-hero-row">
+        <svg id="donut-chart" class="donut-svg" viewBox="0 0 120 120" role="img" aria-label="Pass and fail chart">
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#e2e8f0" stroke-width="14"></circle>
+          <circle id="donut-pass-arc" cx="60" cy="60" r="46" fill="none" stroke="#059669" stroke-width="14" stroke-dasharray="0 289.03" stroke-dashoffset="0" transform="rotate(-90 60 60)"></circle>
+          <circle id="donut-fail-arc" cx="60" cy="60" r="46" fill="none" stroke="#dc2626" stroke-width="14" stroke-dasharray="0 289.03" stroke-dashoffset="0" transform="rotate(-90 60 60)"></circle>
+          <text id="donut-pct-text" class="mono" x="60" y="60" text-anchor="middle" dominant-baseline="middle" font-size="20" font-weight="700" fill="#0f172a">—</text>
+        </svg>
+
+        <div class="score-stats-col">
+          <div id="pass-rate" class="score-big-rate">—</div>
+          <h3 id="run-status-message" class="score-status-sub">Not run yet</h3>
+          <div class="score-mini-pills">
+            <span class="stat-pill">Total <strong id="counter-total">0</strong></span>
+            <span class="stat-pill is-pass">Pass <strong id="counter-passed">0</strong></span>
+            <span class="stat-pill is-fail">Fail <strong id="counter-failed">0</strong></span>
+          </div>
+          <div class="score-meta-line">Last run: <strong id="last-run-time">Never</strong> · <span id="progress-label">0%</span></div>
+        </div>
+
+        <div class="terminal-panel" aria-live="polite">
+          <div class="terminal-head mono">
+            <span class="terminal-head-left">
+              <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span>LIVE LOG</span>
+            </span>
+            <span id="terminal-count">0 lines</span>
+          </div>
+          <pre id="terminal-output" class="terminal-output mono">Press Run all tests.</pre>
+        </div>
+      </div>
+
+      <div id="progress-bar" class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="progress-fill" class="progress-fill"></div>
+        <div id="scan-beam" class="scan-beam" hidden></div>
+      </div>
+
+      <div class="pipeline-strip" role="group" aria-label="Filter scoreboard by level">
+        <button id="pipeline-unit" class="pipeline-chip" type="button" data-level="unit" aria-pressed="false">
+          <span class="pipeline-fill" aria-hidden="true"></span>
+          <span><strong>Unit</strong> <span id="count-unit" class="mono">3 tests</span></span>
+          <span id="state-unit" class="chip-state">Not run</span>
+        </button>
+        <button id="pipeline-integration" class="pipeline-chip" type="button" data-level="integration" aria-pressed="false">
+          <span class="pipeline-fill" aria-hidden="true"></span>
+          <span><strong>Integration</strong> <span id="count-integration" class="mono">2 tests</span></span>
+          <span id="state-integration" class="chip-state">Not run</span>
+        </button>
+        <button id="pipeline-system" class="pipeline-chip" type="button" data-level="system" aria-pressed="false">
+          <span class="pipeline-fill" aria-hidden="true"></span>
+          <span><strong>System</strong> <span id="count-system" class="mono">1 test</span></span>
+          <span id="state-system" class="chip-state">Not run</span>
+        </button>
+        <button id="pipeline-acceptance" class="pipeline-chip" type="button" data-level="acceptance" aria-pressed="false">
+          <span class="pipeline-fill" aria-hidden="true"></span>
+          <span><strong>Acceptance</strong> <span id="count-acceptance" class="mono">2 tests</span></span>
+          <span id="state-acceptance" class="chip-state">Not run</span>
+        </button>
+      </div>
+
+      <p id="test-summary" class="test-summary" aria-live="polite" hidden></p>
+
+      <div class="filter-bar">
+        <div class="filter-tabs" role="tablist" aria-label="Filter results by status">
+          <button id="filter-all-btn" class="filter-tab is-active" type="button" role="tab" aria-selected="true" data-status-filter="all">All (0)</button>
+          <button id="filter-passed-btn" class="filter-tab" type="button" role="tab" aria-selected="false" data-status-filter="passed">Passed (0)</button>
+          <button id="filter-failed-btn" class="filter-tab" type="button" role="tab" aria-selected="false" data-status-filter="failed">Failed (0)</button>
+        </div>
+        <div id="active-level-filter" class="active-level-filter" hidden>
+          <span id="active-level-label" class="mono">Level filter: All</span>
+          <button id="clear-level-filter-btn" class="arena-btn btn-ghost-dark btn-sm" type="button">Show all</button>
+        </div>
+      </div>
+
+      <div id="empty-state" class="empty-state">
+        Press <strong>Run all tests</strong> to inspect live results and diagnostics here.
+      </div>
+
+      <div id="test-table-wrap" class="table-wrap" hidden>
+        <table id="test-results-table">
+          <thead>
+            <tr>
+              <th aria-label="Expand"></th>
+              <th>ID</th>
+              <th>Level</th>
+              <th>Description</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="test-results-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Testing Arena — Interactive Software Testing Lab</span>
+    <span class="mono">Zero dependencies · Client-side execution</span>
+  </footer>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    const VALID_USERNAME = "student";
+    const VALID_PASSWORD = "test123";
+    const DONUT_CIRCUMFERENCE = 2 * Math.PI * 46;
+    const LEVEL_KEYS = ["unit", "integration", "system", "acceptance"];
+
+    let activeRevealTimers = [];
+    let terminalTypingTimers = [];
+    let isRunningAutomatedTests = false;
+    let isSuiteRunning = false;
+    let lastRenderedResults = [];
+    let statusFilter = "all";
+    let levelFilter = null;
+    let expandedIds = {};
+    let flippedIds = {};
+    let counterDisplayValues = { total: 0, passed: 0, failed: 0 };
+    let counterGen = { total: 0, passed: 0, failed: 0 };
+    let calcAnimGen = 0;
+    let lastCalcDisplayValue = 0;
+    let lastActiveBugSignature = "";
+    let lastRunBugSnapshot = { add: false, auth: false, gate: false };
+    let customTestResults = [];
+    let activeRunButtonId = null;
+    let scrollTicking = false;
+    const isCoarsePointer = Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+
+    function prefersReducedMotion() {
+      return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }
+
+    function isMissing(value) {
+      return value === undefined || value === null || String(value).trim() === "";
+    }
+
+    function isAddBugInjected() {
+      const toggle = document.getElementById("inject-bug-checkbox");
+      return Boolean(toggle && toggle.checked);
+    }
+
+    function isAuthBugInjected() {
+      const toggle = document.getElementById("inject-auth-bug-checkbox");
+      return Boolean(toggle && toggle.checked);
+    }
+
+    function isGateBugInjected() {
+      const toggle = document.getElementById("inject-gate-bug-checkbox");
+      return Boolean(toggle && toggle.checked);
+    }
+
+    function getActiveBugs() {
+      return {
+        add: isAddBugInjected(),
+        auth: isAuthBugInjected(),
+        gate: isGateBugInjected()
+      };
+    }
+
+    function getActiveBugLabels(bugs) {
+      const labels = [];
+      if (bugs.add) labels.push("add() subtracts instead of adding");
+      if (bugs.auth) labels.push("login accepts any password for \"student\"");
+      if (bugs.gate) labels.push("calculator opens even when login fails");
+      return labels;
+    }
+
+    function getActiveBugKeys(bugs) {
+      const keys = [];
+      if (bugs.add) keys.push("add");
+      if (bugs.auth) keys.push("auth");
+      if (bugs.gate) keys.push("gate");
+      return keys;
+    }
+
+    function auth(name, password) {
+      if (isMissing(name) || isMissing(password)) return "Missing fields";
+      if (isAuthBugInjected() && name === VALID_USERNAME) return "Success";
+      if (name === VALID_USERNAME && password === VALID_PASSWORD) return "Success";
+      return "Invalid credentials";
+    }
+
+    function add(x, y) {
+      const a = Number(x);
+      const b = Number(y);
+      return isAddBugInjected() ? a - b : a + b;
+    }
+
+    function parseCalculatorInputs(rawX, rawY) {
+      if (isMissing(rawX) || isMissing(rawY)) {
+        return { valid: false, x: null, y: null, error: "Please enter both numbers." };
+      }
+      const x = Number(rawX);
+      const y = Number(rawY);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) {
+        return { valid: false, x: null, y: null, error: "Please enter valid finite numbers." };
+      }
+      return { valid: true, x: x, y: y, error: "" };
+    }
+
+    function setMessage(element, text, type) {
+      if (!text) {
+        element.textContent = "";
+        element.className = "message";
+        element.hidden = true;
+        return;
+      }
+      element.textContent = text;
+      element.className = "message " + type;
+      element.hidden = false;
+    }
+
+    function showToast(text, type) {
+      if (isRunningAutomatedTests) return;
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const toast = document.createElement("div");
+      toast.className = "toast " + (type || "info");
+      toast.setAttribute("role", "status");
+      toast.textContent = text;
+      container.appendChild(toast);
+      if (prefersReducedMotion()) toast.classList.add("is-visible");
+      else requestAnimationFrame(function () { toast.classList.add("is-visible"); });
+      setTimeout(function () {
+        toast.classList.remove("is-visible");
+        setTimeout(function () {
+          if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 200);
+      }, 2500);
+    }
+
+    function triggerViewSlide(element, directionClass) {
+      if (!element || prefersReducedMotion()) return;
+      element.classList.remove("view-slide-in-right", "view-slide-in-left");
+      void element.offsetWidth;
+      element.classList.add(directionClass);
+    }
+
+    function showView(viewName, animate) {
+      const showCalc = viewName === "calculator";
+      const loginEl = document.getElementById("login-section");
+      const calcEl = document.getElementById("calculator-section");
+      const wasCalc = !calcEl.hidden;
+      loginEl.hidden = showCalc;
+      calcEl.hidden = !showCalc;
+      if (animate && wasCalc !== showCalc) {
+        triggerViewSlide(showCalc ? calcEl : loginEl, showCalc ? "view-slide-in-right" : "view-slide-in-left");
+      }
+    }
+
+    function resetCalculator() {
+      calcAnimGen += 1;
+      lastCalcDisplayValue = 0;
+      document.getElementById("num-x").value = "";
+      document.getElementById("num-y").value = "";
+      const resultEl = document.getElementById("result-value");
+      resultEl.textContent = "—";
+      resultEl.classList.remove("is-popping");
+      const bar = document.getElementById("calc-result");
+      if (bar) bar.classList.remove("is-negative");
+      setMessage(document.getElementById("calc-message"), "", "");
+    }
+
+    function countDecimals(value) {
+      const str = String(value);
+      if (str.indexOf("e") !== -1 || str.indexOf("E") !== -1) return 0;
+      const dot = str.indexOf(".");
+      return dot === -1 ? 0 : Math.min(str.length - dot - 1, 6);
+    }
+
+    function animateCalcResult(element, targetValue, resultBar) {
+      calcAnimGen += 1;
+      const myGen = calcAnimGen;
+      if (resultBar) resultBar.classList.toggle("is-negative", targetValue < 0);
+
+      const startValue = lastCalcDisplayValue;
+      lastCalcDisplayValue = targetValue;
+
+      if (prefersReducedMotion() || !Number.isFinite(targetValue) || startValue === targetValue) {
+        element.textContent = String(targetValue);
+        return;
+      }
+
+      const decimals = Math.max(countDecimals(startValue), countDecimals(targetValue));
+      const duration = 360;
+      const startTime = performance.now();
+
+      element.classList.remove("is-popping");
+
+      function step(now) {
+        if (calcAnimGen !== myGen) return;
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = startValue + (targetValue - startValue) * eased;
+        if (progress < 1) {
+          element.textContent = decimals > 0 ? current.toFixed(decimals) : String(Math.round(current));
+          requestAnimationFrame(step);
+        } else {
+          element.textContent = String(targetValue);
+          element.classList.add("is-popping");
+          setTimeout(function () {
+            if (calcAnimGen === myGen) element.classList.remove("is-popping");
+          }, 220);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function triggerLoginShake() {
+      if (prefersReducedMotion()) return;
+      const card = document.getElementById("app-card");
+      if (!card) return;
+      card.classList.remove("is-shaking");
+      void card.offsetWidth;
+      card.classList.add("is-shaking");
+    }
+
+    function processLoginForm(refs) {
+      const name = refs.usernameInput.value;
+      const password = refs.passwordInput.value;
+      const status = auth(name, password);
+
+      if (status === "Success") {
+        setMessage(refs.loginMessage, status, "success");
+        refs.welcomeUser.textContent = name;
+        refs.passwordInput.value = "";
+        refs.numX.value = "";
+        refs.numY.value = "";
+        refs.resultValue.textContent = "—";
+        setMessage(refs.calcMessage, "", "");
+        refs.loginSection.hidden = true;
+        refs.calcSection.hidden = false;
+        if (refs.onSuccess) refs.onSuccess(name);
+      } else {
+        setMessage(refs.loginMessage, status, "error");
+        if (isGateBugInjected()) {
+          refs.welcomeUser.textContent = isMissing(name) ? "guest" : name;
+          refs.numX.value = "";
+          refs.numY.value = "";
+          refs.resultValue.textContent = "—";
+          setMessage(refs.calcMessage, "", "");
+          refs.loginSection.hidden = true;
+          refs.calcSection.hidden = false;
+          if (refs.onGateBypass) refs.onGateBypass(status);
+        } else if (status === "Invalid credentials" && refs.onInvalid) {
+          refs.onInvalid();
+        }
+      }
+    }
+
+    function processCalcForm(refs) {
+      const parsed = parseCalculatorInputs(refs.numX.value, refs.numY.value);
+      if (!parsed.valid) {
+        calcAnimGen += refs.animateResult ? 1 : 0;
+        if (refs.animateResult) lastCalcDisplayValue = 0;
+        refs.resultValue.textContent = "—";
+        if (refs.resultBar) refs.resultBar.classList.remove("is-negative");
+        setMessage(refs.calcMessage, parsed.error, "error");
+        return;
+      }
+      setMessage(refs.calcMessage, "", "");
+      const value = add(parsed.x, parsed.y);
+      if (refs.animateResult) {
+        animateCalcResult(refs.resultValue, value, refs.resultBar);
+      } else {
+        refs.resultValue.textContent = String(value);
+      }
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      processLoginForm({
+        usernameInput: document.getElementById("username"),
+        passwordInput: document.getElementById("password"),
+        loginMessage: document.getElementById("login-message"),
+        welcomeUser: document.getElementById("welcome-user"),
+        numX: document.getElementById("num-x"),
+        numY: document.getElementById("num-y"),
+        resultValue: document.getElementById("result-value"),
+        calcMessage: document.getElementById("calc-message"),
+        loginSection: document.getElementById("login-section"),
+        calcSection: document.getElementById("calculator-section"),
+        onSuccess: function (name) {
+          lastCalcDisplayValue = 0;
+          const resultBar = document.getElementById("calc-result");
+          if (resultBar) resultBar.classList.remove("is-negative");
+          triggerViewSlide(document.getElementById("calculator-section"), "view-slide-in-right");
+          document.getElementById("num-x").focus();
+          showToast("Signed in as " + name, "success");
+        },
+        onGateBypass: function (status) {
+          lastCalcDisplayValue = 0;
+          const resultBar = document.getElementById("calc-result");
+          if (resultBar) resultBar.classList.remove("is-negative");
+          triggerViewSlide(document.getElementById("calculator-section"), "view-slide-in-right");
+          document.getElementById("num-x").focus();
+          showToast("Bug active: calculator opened after \"" + status + "\"", "error");
+        },
+        onInvalid: triggerLoginShake
+      });
+    }
+
+    function handleCalculate(event) {
+      event.preventDefault();
+      processCalcForm({
+        numX: document.getElementById("num-x"),
+        numY: document.getElementById("num-y"),
+        calcMessage: document.getElementById("calc-message"),
+        resultValue: document.getElementById("result-value"),
+        resultBar: document.getElementById("calc-result"),
+        animateResult: true
+      });
+    }
+
+    function createIsolatedTestSession() {
+      const loginSection = document.createElement("div");
+      const calcSection = document.createElement("div");
+      calcSection.hidden = true;
+
+      const loginForm = document.createElement("form");
+      const usernameInput = document.createElement("input");
+      const passwordInput = document.createElement("input");
+      const loginMessage = document.createElement("p");
+      const welcomeUser = document.createElement("strong");
+
+      const calcForm = document.createElement("form");
+      const numX = document.createElement("input");
+      const numY = document.createElement("input");
+      const calcMessage = document.createElement("p");
+      const resultValue = document.createElement("strong");
+      resultValue.textContent = "—";
+
+      const refs = {
+        loginSection: loginSection,
+        calcSection: calcSection,
+        loginForm: loginForm,
+        usernameInput: usernameInput,
+        passwordInput: passwordInput,
+        loginMessage: loginMessage,
+        welcomeUser: welcomeUser,
+        calcForm: calcForm,
+        numX: numX,
+        numY: numY,
+        calcMessage: calcMessage,
+        resultValue: resultValue
+      };
+
+      loginForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        processLoginForm(refs);
+      });
+      calcForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        processCalcForm(refs);
+      });
+
+      return refs;
+    }
+
+    function togglePasswordVisibility() {
+      const passwordInput = document.getElementById("password");
+      const showPassword = document.getElementById("show-password-checkbox");
+      if (passwordInput && showPassword) {
+        passwordInput.type = showPassword.checked ? "text" : "password";
+      }
+    }
+
+    function resetScreen(shouldFocus, animate) {
+      const usernameInput = document.getElementById("username");
+      const passwordInput = document.getElementById("password");
+      usernameInput.value = "";
+      passwordInput.value = "";
+      document.getElementById("welcome-user").textContent = "";
+      setMessage(document.getElementById("login-message"), "", "");
+      resetCalculator();
+      showView("login", animate);
+      if (shouldFocus) usernameInput.focus();
+    }
+
+    function handleLogout() {
+      const showPassword = document.getElementById("show-password-checkbox");
+      if (showPassword) showPassword.checked = false;
+      togglePasswordVisibility();
+      resetScreen(true, true);
+      showToast("Logged out", "warning");
+    }
+
+    function submitForm(form) {
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    }
+
+    function getTestCases() {
+      return [
+        {
+          id: "UT-001",
+          description: "add(2,3) gives 5",
+          input: "add(2, 3)",
+          expected: "5",
+          run: function () {
+            const actual = add(2, 3);
+            return { actual: String(actual), passed: actual === 5 };
+          }
+        },
+        {
+          id: "UT-002",
+          description: "add(-1,1) gives 0",
+          input: "add(-1, 1)",
+          expected: "0",
+          run: function () {
+            const actual = add(-1, 1);
+            return { actual: String(actual), passed: actual === 0 };
+          }
+        },
+        {
+          id: "IT-001",
+          description: "Login form with student/test123 shows \"Success\"",
+          input: "student / test123",
+          expected: "Success",
+          run: function () {
+            const session = createIsolatedTestSession();
+            session.usernameInput.value = "student";
+            session.passwordInput.value = "test123";
+            submitForm(session.loginForm);
+            const actual = session.loginMessage.textContent;
+            return { actual: actual, passed: actual === "Success" };
+          }
+        },
+        {
+          id: "IT-002",
+          description: "Login form with student/abc shows \"Invalid credentials\"",
+          input: "student / abc",
+          expected: "Invalid credentials",
+          run: function () {
+            const session = createIsolatedTestSession();
+            session.usernameInput.value = "student";
+            session.passwordInput.value = "abc";
+            submitForm(session.loginForm);
+            const actual = session.loginMessage.textContent;
+            return { actual: actual, passed: actual === "Invalid credentials" };
+          }
+        },
+        {
+          id: "ST-001",
+          description: "Log in, then add 4 and 6 through the screen; result is 10",
+          input: "student / test123; 4 + 6",
+          expected: "10",
+          run: function () {
+            const session = createIsolatedTestSession();
+            session.usernameInput.value = "student";
+            session.passwordInput.value = "test123";
+            submitForm(session.loginForm);
+            if (session.calcSection.hidden) {
+              return { actual: "Calculator hidden", passed: false };
+            }
+            session.numX.value = "4";
+            session.numY.value = "6";
+            submitForm(session.calcForm);
+            const actual = session.resultValue.textContent;
+            return { actual: actual, passed: actual === "10" };
+          }
+        },
+        {
+          id: "AT-001",
+          description: "Empty password shows \"Missing fields\" and calculator stays hidden",
+          input: "student / (empty)",
+          expected: "Missing fields; calculator hidden",
+          run: function () {
+            const session = createIsolatedTestSession();
+            session.usernameInput.value = "student";
+            session.passwordInput.value = "";
+            submitForm(session.loginForm);
+            const message = session.loginMessage.textContent;
+            const calcHidden = session.calcSection.hidden;
+            const actual = message + "; calculator " + (calcHidden ? "hidden" : "visible");
+            return { actual: actual, passed: message === "Missing fields" && calcHidden };
+          }
+        },
+        {
+          id: "UT-003",
+          description: "add(0,0) gives 0",
+          input: "add(0, 0)",
+          expected: "0",
+          run: function () {
+            const actual = add(0, 0);
+            return { actual: String(actual), passed: actual === 0 };
+          }
+        },
+        {
+          id: "AT-002",
+          description: "Empty username with password test123 shows \"Missing fields\"",
+          input: "(empty) / test123",
+          expected: "Missing fields",
+          run: function () {
+            const session = createIsolatedTestSession();
+            session.usernameInput.value = "";
+            session.passwordInput.value = "test123";
+            submitForm(session.loginForm);
+            const actual = session.loginMessage.textContent;
+            return { actual: actual, passed: actual === "Missing fields" };
+          }
+        }
+      ];
+    }
+
+    function executeTestCases(cases) {
+      return cases.map(function (tc) {
+        let outcome;
+        try {
+          outcome = tc.run();
+        } catch (err) {
+          outcome = { actual: "Error: " + (err && err.message ? err.message : String(err)), passed: false };
+        }
+        return {
+          id: tc.id,
+          description: tc.description,
+          input: tc.input,
+          expected: tc.expected,
+          actual: outcome.actual,
+          passed: Boolean(outcome.passed)
+        };
+      });
+    }
+
+    function getTestLevel(testId) {
+      if (testId.startsWith("UT-")) return { key: "unit", label: "Unit", className: "level-unit" };
+      if (testId.startsWith("IT-")) return { key: "integration", label: "Integration", className: "level-integration" };
+      if (testId.startsWith("ST-")) return { key: "system", label: "System", className: "level-system" };
+      if (testId.startsWith("AT-")) return { key: "acceptance", label: "Acceptance", className: "level-acceptance" };
+      return { key: "acceptance", label: "Test", className: "level-acceptance" };
+    }
+
+    function createStatusIcon(passed) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("width", "13");
+      svg.setAttribute("height", "13");
+      svg.setAttribute("viewBox", "0 0 16 16");
+      svg.setAttribute("aria-hidden", "true");
+      if (passed) {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", "M3 8.5 L6.5 12 L13 4.5");
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", "currentColor");
+        path.setAttribute("stroke-width", "2.5");
+        svg.appendChild(path);
+      } else {
+        const p1 = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        p1.setAttribute("x1", "3.5"); p1.setAttribute("y1", "3.5"); p1.setAttribute("x2", "12.5"); p1.setAttribute("y2", "12.5");
+        p1.setAttribute("stroke", "currentColor"); p1.setAttribute("stroke-width", "2.5");
+        const p2 = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        p2.setAttribute("x1", "12.5"); p2.setAttribute("y1", "3.5"); p2.setAttribute("x2", "3.5"); p2.setAttribute("y2", "12.5");
+        p2.setAttribute("stroke", "currentColor"); p2.setAttribute("stroke-width", "2.5");
+        svg.appendChild(p1);
+        svg.appendChild(p2);
+      }
+      return svg;
+    }
+
+    function createStatusBadge(passed) {
+      const badge = document.createElement("span");
+      badge.className = "status-badge " + (passed ? "status-pass" : "status-fail");
+      badge.appendChild(createStatusIcon(passed));
+      const word = document.createElement("span");
+      word.textContent = passed ? "Pass" : "Fail";
+      badge.appendChild(word);
+      return badge;
+    }
+
+    function createTicketCard(tc, res) {
+      const card = document.createElement("div");
+      const isFlipped = Boolean(res) && (flippedIds[tc.id] !== undefined ? flippedIds[tc.id] : true);
+      if (res) flippedIds[tc.id] = isFlipped;
+      card.className = "ticket-card" + (isFlipped ? " is-flipped" : "");
+      card.setAttribute("tabindex", "0");
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-pressed", isFlipped ? "true" : "false");
+      card.setAttribute("data-ticket-id", tc.id);
+
+      const inner = document.createElement("div");
+      inner.className = "ticket-inner";
+
+      const front = document.createElement("div");
+      front.className = "ticket-face ticket-front";
+      const fTop = document.createElement("div");
+      fTop.className = "ticket-top";
+      const fId = document.createElement("span");
+      fId.className = "test-id mono";
+      fId.textContent = tc.id;
+      fTop.appendChild(fId);
+      const fState = document.createElement("span");
+      fState.className = "mono ticket-pending";
+      fState.textContent = res ? (res.passed ? "Pass" : "Fail") : "Not run";
+      fTop.appendChild(fState);
+
+      const fDesc = document.createElement("p");
+      fDesc.className = "ticket-desc";
+      fDesc.textContent = tc.description;
+      const fInput = document.createElement("div");
+      fInput.className = "ticket-meta mono";
+      fInput.textContent = "Input: " + tc.input;
+      front.appendChild(fTop);
+      front.appendChild(fDesc);
+      front.appendChild(fInput);
+
+      const back = document.createElement("div");
+      back.className = "ticket-face ticket-back " + (res ? (res.passed ? "is-pass" : "is-fail") : "");
+      const bTop = document.createElement("div");
+      bTop.className = "ticket-top";
+      const bId = document.createElement("span");
+      bId.className = "test-id mono";
+      bId.textContent = tc.id;
+      bTop.appendChild(bId);
+      if (res) bTop.appendChild(createStatusBadge(res.passed));
+      const bMeta = document.createElement("div");
+      bMeta.className = "ticket-meta mono";
+      bMeta.textContent = res
+        ? "Expected: " + res.expected + "\nActual: " + res.actual
+        : "Expected: " + tc.expected;
+      back.appendChild(bTop);
+      back.appendChild(bMeta);
+
+      inner.appendChild(front);
+      inner.appendChild(back);
+      card.appendChild(inner);
+
+      function toggle() {
+        const next = !card.classList.contains("is-flipped");
+        flippedIds[tc.id] = next;
+        card.classList.toggle("is-flipped", next);
+        card.setAttribute("aria-pressed", next ? "true" : "false");
+      }
+      card.addEventListener("click", toggle);
+      card.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggle();
+        }
+      });
+      function bindTilt() {
+        if (isCoarsePointer) return;
+        card.addEventListener("pointermove", function (e) {
+          if (prefersReducedMotion() || card.classList.contains("is-active-test")) return;
+          const rect = card.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+          const tiltY = (nx * 5).toFixed(2);
+          const tiltX = (-ny * 5).toFixed(2);
+          card.classList.add("is-tilting");
+          card.style.setProperty("--tilt-x", tiltX + "deg");
+          card.style.setProperty("--tilt-y", tiltY + "deg");
+        });
+        function resetTilt() {
+          card.classList.remove("is-tilting");
+          card.style.setProperty("--tilt-x", "0deg");
+          card.style.setProperty("--tilt-y", "0deg");
+        }
+        card.addEventListener("pointerleave", resetTilt);
+        card.addEventListener("blur", resetTilt);
+      }
+
+      bindTilt();
+      return card;
+    }
+
+    function setTicketCardRunning(testId) {
+      const card = document.querySelector("[data-ticket-id='" + testId + "']");
+      if (!card) return;
+      card.style.setProperty("--tilt-x", "0deg");
+      card.style.setProperty("--tilt-y", "0deg");
+      card.classList.remove("is-flipped", "is-pop-pass", "is-pop-fail");
+      card.classList.add("is-active-test");
+      const pending = card.querySelector(".ticket-pending");
+      if (pending) pending.textContent = "Running...";
+    }
+
+    function applyResultToTicketCard(res, animateFlip) {
+      const card = document.querySelector("[data-ticket-id='" + res.id + "']");
+      if (!card) return;
+      card.classList.remove("is-active-test");
+      const pending = card.querySelector(".ticket-pending");
+      if (pending) pending.textContent = res.passed ? "Pass" : "Fail";
+
+      const back = card.querySelector(".ticket-back");
+      if (back) {
+        back.className = "ticket-face ticket-back " + (res.passed ? "is-pass" : "is-fail");
+        const bTop = back.querySelector(".ticket-top");
+        if (bTop) {
+          const oldBadge = bTop.querySelector(".status-badge");
+          if (oldBadge) oldBadge.remove();
+          bTop.appendChild(createStatusBadge(res.passed));
+        }
+        const bMeta = back.querySelector(".ticket-meta");
+        if (bMeta) bMeta.textContent = "Expected: " + res.expected + "\nActual: " + res.actual;
+      }
+
+      flippedIds[res.id] = true;
+      card.setAttribute("aria-pressed", "true");
+      if (animateFlip && !prefersReducedMotion()) {
+        void card.offsetWidth;
+      }
+      card.classList.add("is-flipped");
+      if (animateFlip && !prefersReducedMotion()) {
+        const popClass = res.passed ? "is-pop-pass" : "is-pop-fail";
+        card.classList.remove("is-pop-pass", "is-pop-fail");
+        void card.offsetWidth;
+        card.classList.add(popClass);
+        setTimeout(function () {
+          card.classList.remove(popClass);
+        }, 360);
+      }
+    }
+
+    function renderArenaTickets(resultsById) {
+      const cases = getTestCases();
+      LEVEL_KEYS.forEach(function (key) {
+        const grid = document.getElementById("arena-tickets-" + key);
+        if (!grid) return;
+        grid.textContent = "";
+        cases.filter(function (tc) {
+          return getTestLevel(tc.id).key === key;
+        }).forEach(function (tc) {
+          grid.appendChild(createTicketCard(tc, resultsById ? resultsById[tc.id] : null));
+        });
+      });
+    }
+
+    function updateLevelCardCounts() {
+      const cases = getTestCases();
+      LEVEL_KEYS.forEach(function (key) {
+        const count = cases.filter(function (tc) { return getTestLevel(tc.id).key === key; }).length;
+        const el = document.getElementById("count-" + key);
+        if (el) el.textContent = count + (count === 1 ? " test" : " tests");
+      });
+      const hdr = document.getElementById("header-check-count");
+      if (hdr) hdr.textContent = cases.length + " Live Checks";
+    }
+
+    function clearRevealTimers() {
+      activeRevealTimers.forEach(function (id) { clearTimeout(id); });
+      activeRevealTimers = [];
+      terminalTypingTimers.forEach(function (id) { clearTimeout(id); });
+      terminalTypingTimers = [];
+      document.querySelectorAll(".term-line.is-typing").forEach(function (el) {
+        el.classList.remove("is-typing");
+      });
+    }
+
+    function setRunControlsDisabled(disabled) {
+      isSuiteRunning = disabled;
+      [
+        "run-tests-btn",
+        "run-unit-btn",
+        "run-integration-btn",
+        "run-system-btn",
+        "run-acceptance-btn",
+        "inject-bug-checkbox",
+        "inject-auth-bug-checkbox",
+        "inject-gate-bug-checkbox"
+      ].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.disabled = disabled;
+      });
+      ["bug-toggle-card", "auth-bug-toggle-card", "gate-bug-toggle-card"].forEach(function (id) {
+        const card = document.getElementById(id);
+        if (card) card.classList.toggle("is-disabled", disabled);
+      });
+    }
+
+    function clearAllButtonRunStates() {
+      document.querySelectorAll("[data-run-indicator]").forEach(function (slot) {
+        slot.hidden = true;
+        slot.textContent = "";
+      });
+    }
+
+    function setButtonRunState(buttonId, state) {
+      clearAllButtonRunStates();
+      if (!buttonId || !state) return;
+      const btn = document.getElementById(buttonId);
+      if (!btn) return;
+      const slot = btn.querySelector("[data-run-indicator]");
+      if (!slot) return;
+      slot.textContent = "";
+      if (state === "running") {
+        const sp = document.createElement("span");
+        sp.className = "run-spinner";
+        slot.appendChild(sp);
+        slot.hidden = false;
+      } else if (state === "pass") {
+        slot.appendChild(createStatusIcon(true));
+        slot.className = "btn-run-indicator is-pass";
+        slot.hidden = false;
+      } else if (state === "fail") {
+        slot.appendChild(createStatusIcon(false));
+        slot.className = "btn-run-indicator is-fail";
+        slot.hidden = false;
+      }
+    }
+
+    function setLevelCardState(key, status) {
+      const chip = document.getElementById("pipeline-" + key);
+      const chipPill = document.getElementById("state-" + key);
+      const block = document.getElementById("block-" + key);
+      const blockTag = document.getElementById("block-status-" + key);
+      const caught = document.getElementById("caught-" + key);
+
+      if (chip && chipPill) {
+        chip.classList.remove("is-running", "is-passed", "is-failed");
+        if (status === "Running") chip.classList.add("is-running");
+        else if (status === "Passed") chip.classList.add("is-passed");
+        else if (status === "Failed") chip.classList.add("is-failed");
+        chipPill.textContent = status;
+      }
+
+      if (block && blockTag) {
+        block.classList.remove("is-status-running", "is-status-passed", "is-status-failed");
+        blockTag.classList.remove("is-running", "is-passed", "is-failed");
+        if (status === "Running") {
+          block.classList.add("is-status-running");
+          blockTag.classList.add("is-running");
+        } else if (status === "Passed") {
+          block.classList.add("is-status-passed");
+          blockTag.classList.add("is-passed");
+        } else if (status === "Failed") {
+          block.classList.add("is-status-failed");
+          blockTag.classList.add("is-failed");
+        }
+        blockTag.textContent = status;
+      }
+
+      if (caught) {
+        caught.hidden = status !== "Failed";
+      }
+    }
+
+    function setLevelCardFill(key, ratio) {
+      const chip = document.getElementById("pipeline-" + key);
+      if (!chip) return;
+      const fill = chip.querySelector(".pipeline-fill");
+      if (!fill) return;
+      const clamped = Math.min(Math.max(ratio, 0), 1);
+      fill.style.transform = "scaleX(" + clamped.toFixed(4) + ")";
+    }
+
+    function resetPipeline() {
+      LEVEL_KEYS.forEach(function (key) {
+        setLevelCardState(key, "Not run");
+        setLevelCardFill(key, 0);
+      });
+    }
+
+    function updatePipelineFromResults(results) {
+      LEVEL_KEYS.forEach(function (key) {
+        const group = results.filter(function (item) { return getTestLevel(item.id).key === key; });
+        if (group.length === 0) return;
+        const allPassed = group.every(function (item) { return item.passed; });
+        setLevelCardState(key, allPassed ? "Passed" : "Failed");
+        setLevelCardFill(key, 1);
+      });
+    }
+
+    function setRunStatusMessage(text) {
+      const el = document.getElementById("run-status-message");
+      if (el) el.textContent = text;
+    }
+
+    function setScanActive(active) {
+      const beam = document.getElementById("scan-beam");
+      if (beam) beam.hidden = !active;
+    }
+
+    function animateCounter(key, id, targetValue, immediate) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      counterGen[key] = (counterGen[key] || 0) + 1;
+      const myGen = counterGen[key];
+      const startValue = counterDisplayValues[key] || 0;
+      counterDisplayValues[key] = targetValue;
+      if (immediate || prefersReducedMotion() || startValue === targetValue) {
+        el.textContent = String(targetValue);
+        return;
+      }
+      const duration = 220;
+      const startTime = performance.now();
+      function step(now) {
+        if (counterGen[key] !== myGen) return;
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = String(Math.round(startValue + (targetValue - startValue) * eased));
+        if (progress < 1) requestAnimationFrame(step);
+        else el.textContent = String(targetValue);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function updateDonutChart(passed, failed, isDone) {
+      const passArc = document.getElementById("donut-pass-arc");
+      const failArc = document.getElementById("donut-fail-arc");
+      const pctText = document.getElementById("donut-pct-text");
+      if (!passArc || !failArc || !pctText) return;
+      const total = passed + failed;
+      if (total <= 0) {
+        passArc.setAttribute("stroke-dasharray", "0 " + DONUT_CIRCUMFERENCE.toFixed(2));
+        failArc.setAttribute("stroke-dasharray", "0 " + DONUT_CIRCUMFERENCE.toFixed(2));
+        failArc.setAttribute("stroke-dashoffset", "0");
+        pctText.textContent = "—";
+        pctText.classList.remove("is-popping");
+        return;
+      }
+      const passLen = (passed / total) * DONUT_CIRCUMFERENCE;
+      const failLen = (failed / total) * DONUT_CIRCUMFERENCE;
+      const pct = Math.round((passed / total) * 100);
+      passArc.setAttribute("stroke-dasharray", passLen.toFixed(2) + " " + DONUT_CIRCUMFERENCE.toFixed(2));
+      passArc.setAttribute("stroke-dashoffset", "0");
+      failArc.setAttribute("stroke-dasharray", failLen.toFixed(2) + " " + DONUT_CIRCUMFERENCE.toFixed(2));
+      failArc.setAttribute("stroke-dashoffset", (-passLen).toFixed(2));
+      pctText.textContent = pct + "%";
+      if (isDone && !prefersReducedMotion()) {
+        pctText.classList.remove("is-popping");
+        void pctText.getBoundingClientRect();
+        pctText.classList.add("is-popping");
+        setTimeout(function () { pctText.classList.remove("is-popping"); }, 260);
+      }
+    }
+
+    function updatePassRate(passed, shown) {
+      const rateEl = document.getElementById("pass-rate");
+      if (!rateEl) return;
+      if (shown <= 0) { rateEl.textContent = "—"; return; }
+      rateEl.textContent = Math.round((passed / shown) * 100) + "%";
+    }
+
+    function setLastRunTimestamp(text) {
+      const el = document.getElementById("last-run-time");
+      if (el) el.textContent = text;
+    }
+
+    function updateProgress(shown, total, failedSoFar, isDone) {
+      const ratio = total > 0 ? Math.min(Math.max(shown / total, 0), 1) : 0;
+      const pct = Math.round(ratio * 100);
+      const fill = document.getElementById("progress-fill");
+      const label = document.getElementById("progress-label");
+      const bar = document.getElementById("progress-bar");
+      fill.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+      label.textContent = pct + "%";
+      if (bar) bar.setAttribute("aria-valuenow", String(pct));
+      fill.classList.remove("is-all-pass", "is-has-fail");
+      if (isDone && total > 0) fill.classList.add(failedSoFar === 0 ? "is-all-pass" : "is-has-fail");
+      else if (failedSoFar > 0) fill.classList.add("is-has-fail");
+    }
+
+    function updateFilterCounts(results) {
+      const total = results.length;
+      const passed = results.filter(function (r) { return r.passed; }).length;
+      document.getElementById("filter-all-btn").textContent = "All (" + total + ")";
+      document.getElementById("filter-passed-btn").textContent = "Passed (" + passed + ")";
+      document.getElementById("filter-failed-btn").textContent = "Failed (" + (total - passed) + ")";
+    }
+
+    function syncFilterUI() {
+      document.querySelectorAll("[data-status-filter]").forEach(function (tab) {
+        const active = tab.getAttribute("data-status-filter") === statusFilter;
+        tab.classList.toggle("is-active", active);
+        tab.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      LEVEL_KEYS.forEach(function (key) {
+        const chip = document.getElementById("pipeline-" + key);
+        if (chip) {
+          const isActive = levelFilter === key;
+          chip.classList.toggle("is-filtered", isActive);
+          chip.setAttribute("aria-pressed", isActive ? "true" : "false");
+        }
+      });
+      const activeBox = document.getElementById("active-level-filter");
+      const activeLabel = document.getElementById("active-level-label");
+      if (levelFilter) {
+        activeLabel.textContent = "Level filter: " + levelFilter.charAt(0).toUpperCase() + levelFilter.slice(1);
+        activeBox.hidden = false;
+      } else {
+        activeBox.hidden = true;
+      }
+    }
+
+    function matchesActiveFilters(result) {
+      if (levelFilter && getTestLevel(result.id).key !== levelFilter) return false;
+      if (statusFilter === "passed" && !result.passed) return false;
+      if (statusFilter === "failed" && result.passed) return false;
+      return true;
+    }
+
+    function toggleRowExpansion(testId, summaryRow, detailRow) {
+      const willExpand = detailRow.hidden;
+      expandedIds[testId] = willExpand;
+      detailRow.hidden = !willExpand;
+      summaryRow.classList.toggle("is-expanded", willExpand);
+      summaryRow.setAttribute("aria-expanded", willExpand ? "true" : "false");
+      if (willExpand && !prefersReducedMotion()) {
+        detailRow.classList.remove("is-expanding");
+        void detailRow.offsetWidth;
+        detailRow.classList.add("is-expanding");
+      } else {
+        detailRow.classList.remove("is-expanding");
+      }
+    }
+
+    function getFailureExplanation(result, bugs) {
+      const b = bugs || lastRunBugSnapshot;
+      if (String(result.actual).startsWith("Error:")) {
+        return {
+          cause: "An unexpected runtime error occurred while running this test.",
+          codeLine: String(result.actual)
+        };
+      }
+      if ((result.id === "UT-001" || result.id === "UT-002" || result.id === "UT-003") && b.add) {
+        return {
+          cause: "The add() bug switch was ON, so add(x, y) subtracted y from x instead of adding them.",
+          codeLine: "return isAddBugInjected() ? a - b : a + b;"
+        };
+      }
+      if (result.id === "ST-001" && b.add) {
+        return {
+          cause: "Login worked and opened the calculator, but the add() bug switch was ON so add(4, 6) returned 4 - 6 = -2 instead of 10.",
+          codeLine: "return isAddBugInjected() ? a - b : a + b;"
+        };
+      }
+      if (result.id === "IT-002" && b.auth) {
+        return {
+          cause: "The login password bug switch was ON, so auth() accepted any non-empty password for \"student\" and returned \"Success\" instead of \"Invalid credentials\".",
+          codeLine: "if (isAuthBugInjected() && name === VALID_USERNAME) return \"Success\";"
+        };
+      }
+      if (result.id === "AT-001" && b.gate) {
+        return {
+          cause: "The calculator gate bug switch was ON, so processLoginForm() opened the calculator even after auth() returned \"Missing fields\".",
+          codeLine: "if (isGateBugInjected()) { refs.loginSection.hidden = true; refs.calcSection.hidden = false; }"
+        };
+      }
+      const activeLabels = getActiveBugLabels(b);
+      if (activeLabels.length > 0) {
+        return {
+          cause: "The actual output did not match the expected value. Active bug switch(es) during this run: " + activeLabels.join("; ") + ".",
+          codeLine: "Expected: " + result.expected + " | Actual: " + result.actual
+        };
+      }
+      return {
+        cause: "The actual output did not match the expected value while all bug switches were OFF.",
+        codeLine: "Expected: " + result.expected + " | Actual: " + result.actual
+      };
+    }
+
+    function createWhyFailBox(expected, actual, explanation) {
+      const details = document.createElement("details");
+      details.className = "why-fail-box";
+      details.open = true;
+
+      const summary = document.createElement("summary");
+      summary.textContent = "Why did this fail?";
+      details.appendChild(summary);
+
+      const body = document.createElement("div");
+      body.className = "why-fail-body";
+
+      const meta = document.createElement("div");
+      meta.className = "why-fail-meta mono";
+      const expSpan = document.createElement("span");
+      expSpan.textContent = "Expected: " + expected;
+      const actSpan = document.createElement("span");
+      actSpan.textContent = "Actual: " + actual;
+      meta.appendChild(expSpan);
+      meta.appendChild(actSpan);
+      body.appendChild(meta);
+
+      const cause = document.createElement("div");
+      cause.textContent = explanation.cause;
+      body.appendChild(cause);
+
+      const code = document.createElement("code");
+      code.className = "why-fail-code";
+      code.textContent = explanation.codeLine;
+      body.appendChild(code);
+
+      details.appendChild(body);
+      return details;
+    }
+
+    function appendResultRows(tbody, result, animateEnter) {
+      const level = getTestLevel(result.id);
+      const isExpanded = Boolean(expandedIds[result.id]);
+
+      const summaryRow = document.createElement("tr");
+      summaryRow.className = "result-row" + (isExpanded ? " is-expanded" : "") + (animateEnter && !prefersReducedMotion() ? " is-entering" : "");
+      summaryRow.setAttribute("tabindex", "0");
+      summaryRow.setAttribute("role", "button");
+      summaryRow.setAttribute("aria-expanded", isExpanded ? "true" : "false");
+      summaryRow.setAttribute("data-test-id", result.id);
+
+      const expandCell = document.createElement("td");
+      expandCell.className = "mono";
+      expandCell.textContent = ">";
+      summaryRow.appendChild(expandCell);
+
+      const idCell = document.createElement("td");
+      idCell.className = "mono";
+      idCell.textContent = result.id;
+      summaryRow.appendChild(idCell);
+
+      const levelCell = document.createElement("td");
+      const levelBadge = document.createElement("span");
+      levelBadge.className = "level-tag " + level.className;
+      levelBadge.textContent = level.label;
+      levelCell.appendChild(levelBadge);
+      summaryRow.appendChild(levelCell);
+
+      const descCell = document.createElement("td");
+      descCell.textContent = result.description;
+      summaryRow.appendChild(descCell);
+
+      const statusCell = document.createElement("td");
+      statusCell.appendChild(createStatusBadge(result.passed));
+      summaryRow.appendChild(statusCell);
+
+      const detailRow = document.createElement("tr");
+      detailRow.className = "detail-row";
+      detailRow.setAttribute("data-detail-for", result.id);
+      detailRow.hidden = !isExpanded;
+
+      const detailCell = document.createElement("td");
+      detailCell.colSpan = 5;
+      detailCell.className = "mono";
+      detailCell.textContent = "Input: " + result.input + " | Expected: " + result.expected + " | Actual: " + result.actual;
+      detailRow.appendChild(detailCell);
+
+      summaryRow.addEventListener("click", function () { toggleRowExpansion(result.id, summaryRow, detailRow); });
+      summaryRow.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleRowExpansion(result.id, summaryRow, detailRow);
+        }
+      });
+
+      tbody.appendChild(summaryRow);
+      tbody.appendChild(detailRow);
+
+      if (!result.passed) {
+        const explainRow = document.createElement("tr");
+        explainRow.className = "failure-explain-row";
+        explainRow.setAttribute("data-explain-for", result.id);
+        const explainCell = document.createElement("td");
+        explainCell.colSpan = 5;
+        explainCell.appendChild(createWhyFailBox(result.expected, result.actual, getFailureExplanation(result, lastRunBugSnapshot)));
+        explainRow.appendChild(explainCell);
+        tbody.appendChild(explainRow);
+      }
+    }
+
+    function renderVisibleTable() {
+      const tbody = document.getElementById("test-results-body");
+      tbody.textContent = "";
+      const filtered = lastRenderedResults.filter(matchesActiveFilters);
+      if (filtered.length === 0) {
+        const emptyRow = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 5;
+        cell.textContent = "No tests match the active filter.";
+        emptyRow.appendChild(cell);
+        tbody.appendChild(emptyRow);
+        return;
+      }
+      filtered.forEach(function (result) { appendResultRows(tbody, result, false); });
+    }
+
+    function clearTerminal() {
+      const out = document.getElementById("terminal-output");
+      const count = document.getElementById("terminal-count");
+      if (out) out.textContent = "";
+      if (count) count.textContent = "0 lines";
+    }
+
+    function appendTerminalLine(text, cls, immediate) {
+      const out = document.getElementById("terminal-output");
+      const count = document.getElementById("terminal-count");
+      if (!out) return;
+      const line = document.createElement("span");
+      line.className = "term-line " + (cls || "is-info");
+      out.appendChild(line);
+      if (count) {
+        const n = out.querySelectorAll(".term-line").length;
+        count.textContent = n + (n === 1 ? " line" : " lines");
+      }
+
+      if (immediate || prefersReducedMotion()) {
+        line.textContent = text;
+        out.scrollTop = out.scrollHeight;
+        return;
+      }
+
+      line.classList.add("is-typing");
+      let idx = 0;
+      const chunkSize = Math.max(2, Math.ceil(text.length / 18));
+      const tickMs = 12;
+
+      function typeStep() {
+        idx = Math.min(idx + chunkSize, text.length);
+        line.textContent = text.slice(0, idx);
+        out.scrollTop = out.scrollHeight;
+        if (idx < text.length) {
+          terminalTypingTimers.push(setTimeout(typeStep, tickMs));
+        } else {
+          line.classList.remove("is-typing");
+        }
+      }
+      typeStep();
+    }
+
+    function buildResultsMap(results) {
+      const map = {};
+      results.forEach(function (r) { map[r.id] = r; });
+      return map;
+    }
+
+    function finishRunUI(results, passedCount, failedCount) {
+      const total = results.length;
+      const summary = document.getElementById("test-summary");
+      summary.textContent = passedCount + " of " + total + " tests passed";
+      summary.className = "test-summary mono " + (passedCount === total ? "all-pass" : "has-fail");
+      summary.hidden = false;
+      document.body.classList.add("has-run");
+
+      setRunStatusMessage("Completed " + total + (total === 1 ? " test" : " tests"));
+      setRunControlsDisabled(false);
+      setScanActive(false);
+      if (activeRunButtonId) setButtonRunState(activeRunButtonId, failedCount === 0 ? "pass" : "fail");
+
+      const bugKeys = getActiveBugKeys(lastRunBugSnapshot);
+      const bugSummary = bugKeys.length > 0 ? "bugs=" + bugKeys.join(",") : "bugs=none";
+      appendTerminalLine(
+        "--- DONE: " + passedCount + " of " + total + " passed (" + bugSummary + ") ---",
+        failedCount === 0 ? "is-pass" : "is-fail"
+      );
+      showToast("Run complete: " + passedCount + " of " + total + " tests passed", failedCount === 0 ? "success" : "error");
+      if (total === 8 && passedCount === 8) triggerPassConfetti();
+    }
+
+    function renderTestResults(results) {
+      clearRevealTimers();
+      const summary = document.getElementById("test-summary");
+      const emptyState = document.getElementById("empty-state");
+      const tableWrap = document.getElementById("test-table-wrap");
+
+      lastRenderedResults = [];
+      expandedIds = {};
+      flippedIds = {};
+      statusFilter = "all";
+      levelFilter = null;
+      syncFilterUI();
+      updateFilterCounts([]);
+      clearTerminal();
+
+      emptyState.hidden = true;
+      tableWrap.hidden = false;
+      summary.hidden = true;
+      document.getElementById("test-results-body").textContent = "";
+      resetPipeline();
+      renderArenaTickets(null);
+
+      const total = results.length;
+      setLastRunTimestamp(new Date().toLocaleString());
+      const bugKeys = getActiveBugKeys(lastRunBugSnapshot);
+      const bugFlag = bugKeys.length > 0 ? bugKeys.join(",") : "none";
+      appendTerminalLine("$ run-tests --count=" + total + " --bugs=" + bugFlag, "is-info", prefersReducedMotion());
+
+      if (prefersReducedMotion()) {
+        let passedCount = 0;
+        let failedCount = 0;
+        results.forEach(function (result) {
+          if (result.passed) passedCount += 1;
+          else failedCount += 1;
+          lastRenderedResults.push(result);
+          applyResultToTicketCard(result, false);
+          appendTerminalLine(
+            "[" + result.id + "] " + (result.passed ? "PASS" : "FAIL") + " | " + result.input + " -> " + result.actual + " (expected: " + result.expected + ")",
+            result.passed ? "is-pass" : "is-fail",
+            true
+          );
+        });
+        renderVisibleTable();
+        updateFilterCounts(lastRenderedResults);
+        animateCounter("total", "counter-total", total, true);
+        animateCounter("passed", "counter-passed", passedCount, true);
+        animateCounter("failed", "counter-failed", failedCount, true);
+        updateDonutChart(passedCount, failedCount, true);
+        updatePassRate(passedCount, total);
+        updateProgress(total, total, failedCount, true);
+        updatePipelineFromResults(results);
+        finishRunUI(results, passedCount, failedCount);
+        return;
+      }
+
+      animateCounter("total", "counter-total", 0, true);
+      animateCounter("passed", "counter-passed", 0, true);
+      animateCounter("failed", "counter-failed", 0, true);
+      updateDonutChart(0, 0, false);
+      updatePassRate(0, 0);
+      updateProgress(0, total, 0, false);
+
+      setRunControlsDisabled(true);
+      setScanActive(true);
+      if (activeRunButtonId) setButtonRunState(activeRunButtonId, "running");
+
+      let shownCount = 0;
+      let passedCount = 0;
+      let failedCount = 0;
+      const stepDelayMs = 280;
+      const revealOffsetMs = 150;
+      const tbody = document.getElementById("test-results-body");
+
+      if (total > 0) {
+        setRunStatusMessage("Running " + results[0].id + "...");
+        setLevelCardState(getTestLevel(results[0].id).key, "Running");
+        setTicketCardRunning(results[0].id);
+      }
+
+      results.forEach(function (result, index) {
+        const startAt = index * stepDelayMs;
+        const lvlKey = getTestLevel(result.id).key;
+        if (index > 0) {
+          activeRevealTimers.push(setTimeout(function () {
+            setRunStatusMessage("Running " + result.id + "...");
+            setTicketCardRunning(result.id);
+            const chip = document.getElementById("pipeline-" + lvlKey);
+            if (chip && !chip.classList.contains("is-passed") && !chip.classList.contains("is-failed")) {
+              setLevelCardState(lvlKey, "Running");
+            }
+          }, startAt));
+        }
+        activeRevealTimers.push(setTimeout(function () {
+          shownCount += 1;
+          if (result.passed) passedCount += 1;
+          else failedCount += 1;
+          lastRenderedResults.push(result);
+
+          applyResultToTicketCard(result, true);
+          if (matchesActiveFilters(result)) {
+            appendResultRows(tbody, result, true);
+          }
+          updateFilterCounts(lastRenderedResults);
+          appendTerminalLine(
+            "[" + result.id + "] " + (result.passed ? "PASS" : "FAIL") + " | " + result.input + " -> " + result.actual + " (expected: " + result.expected + ")",
+            result.passed ? "is-pass" : "is-fail",
+            false
+          );
+
+          animateCounter("total", "counter-total", shownCount, false);
+          animateCounter("passed", "counter-passed", passedCount, false);
+          animateCounter("failed", "counter-failed", failedCount, false);
+          const isDone = shownCount === total;
+          updateDonutChart(passedCount, failedCount, isDone);
+          updatePassRate(passedCount, shownCount);
+          updateProgress(shownCount, total, failedCount, isDone);
+
+          const levelTotal = results.filter(function (i) { return getTestLevel(i.id).key === lvlKey; }).length;
+          const levelShown = lastRenderedResults.filter(function (i) { return getTestLevel(i.id).key === lvlKey; });
+          setLevelCardFill(lvlKey, levelShown.length / levelTotal);
+          if (levelShown.length === levelTotal) updatePipelineFromResults(levelShown);
+          else setLevelCardState(lvlKey, "Running");
+
+          if (isDone) finishRunUI(results, passedCount, failedCount);
+        }, startAt + revealOffsetMs));
+      });
+    }
+
+    function syncBugToggleVisual() {
+      const bugs = getActiveBugs();
+      const anyActive = bugs.add || bugs.auth || bugs.gate;
+      const labels = getActiveBugLabels(bugs);
+      const signature = getActiveBugKeys(bugs).join(",");
+
+      const cardMap = [
+        ["bug-toggle-card", bugs.add],
+        ["auth-bug-toggle-card", bugs.auth],
+        ["gate-bug-toggle-card", bugs.gate]
+      ];
+      cardMap.forEach(function (pair) {
+        const card = document.getElementById(pair[0]);
+        if (card) card.classList.toggle("is-bug-active", pair[1]);
+      });
+
+      document.body.classList.toggle("is-bug-mode", anyActive);
+      const banner = document.getElementById("bug-warning-banner");
+      const bannerText = document.getElementById("bug-warning-text");
+      if (bannerText) {
+        bannerText.textContent = anyActive
+          ? "ALERT (" + labels.length + " active " + (labels.length === 1 ? "bug" : "bugs") + "): " + labels.join(" • ") + "."
+          : "ALERT: No injected bugs active.";
+      }
+      if (banner) {
+        banner.hidden = !anyActive;
+        const grew = anyActive && signature !== lastActiveBugSignature && signature.length >= lastActiveBugSignature.length;
+        if (grew && !prefersReducedMotion()) {
+          banner.classList.remove("is-pulsing");
+          void banner.offsetWidth;
+          banner.classList.add("is-pulsing");
+        } else if (!anyActive) {
+          banner.classList.remove("is-pulsing");
+        }
+      }
+      lastActiveBugSignature = signature;
+    }
+
+    function parseCustomTestInputs(rawX, rawY, rawExpected) {
+      if (isMissing(rawX) || isMissing(rawY) || isMissing(rawExpected)) {
+        return { valid: false, error: "Please enter x, y, and an expected value." };
+      }
+      const x = Number(rawX);
+      const y = Number(rawY);
+      const expected = Number(rawExpected);
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(expected)) {
+        return { valid: false, error: "All values must be valid finite numbers." };
+      }
+      return { valid: true, x: x, y: y, expected: expected, error: "" };
+    }
+
+    function renderCustomTestResults() {
+      const container = document.getElementById("custom-test-results");
+      const emptyNote = document.getElementById("custom-empty-note");
+      if (!container) return;
+      container.textContent = "";
+      if (emptyNote) emptyNote.hidden = customTestResults.length > 0;
+
+      customTestResults.forEach(function (item) {
+        const row = document.createElement("div");
+        row.className = "custom-result-item " + (item.passed ? "is-pass" : "is-fail");
+
+        const top = document.createElement("div");
+        top.className = "custom-result-top mono";
+        const expr = document.createElement("span");
+        expr.textContent = "add(" + item.x + ", " + item.y + ")  |  Expected: " + item.expected + "  |  Actual: " + item.actual;
+        top.appendChild(expr);
+        top.appendChild(createStatusBadge(item.passed));
+        row.appendChild(top);
+
+        if (!item.passed) {
+          const explanation = item.bugAdd
+            ? {
+                cause: "The add() bug switch was ON, so add(" + item.x + ", " + item.y + ") subtracted (" + item.x + " - " + item.y + " = " + item.actual + ") instead of adding.",
+                codeLine: "return isAddBugInjected() ? a - b : a + b;"
+              }
+            : {
+                cause: "add(" + item.x + ", " + item.y + ") ran with no add() bug active and returned " + item.actual + ", which does not match your expected value " + item.expected + ".",
+                codeLine: "Expected: " + item.expected + " | Actual: " + item.actual
+              };
+          row.appendChild(createWhyFailBox(String(item.expected), String(item.actual), explanation));
+        }
+
+        container.appendChild(row);
+      });
+    }
+
+    function handleCustomTestSubmit(event) {
+      event.preventDefault();
+      const xInput = document.getElementById("custom-x");
+      const yInput = document.getElementById("custom-y");
+      const expInput = document.getElementById("custom-expected");
+      const msg = document.getElementById("custom-test-message");
+
+      const parsed = parseCustomTestInputs(xInput.value, yInput.value, expInput.value);
+      if (!parsed.valid) {
+        setMessage(msg, parsed.error, "error");
+        return;
+      }
+
+      setMessage(msg, "", "");
+      const bugAdd = isAddBugInjected();
+      const actual = add(parsed.x, parsed.y);
+      const passed = actual === parsed.expected;
+      customTestResults.unshift({
+        x: parsed.x,
+        y: parsed.y,
+        expected: parsed.expected,
+        actual: actual,
+        passed: passed,
+        bugAdd: bugAdd
+      });
+      renderCustomTestResults();
+      showToast(
+        "Custom add(" + parsed.x + ", " + parsed.y + ") " + (passed ? "passed" : "failed"),
+        passed ? "success" : "error"
+      );
+    }
+
+    function clearCustomTests() {
+      customTestResults = [];
+      const xInput = document.getElementById("custom-x");
+      const yInput = document.getElementById("custom-y");
+      const expInput = document.getElementById("custom-expected");
+      if (xInput) xInput.value = "";
+      if (yInput) yInput.value = "";
+      if (expInput) expInput.value = "";
+      setMessage(document.getElementById("custom-test-message"), "", "");
+      renderCustomTestResults();
+    }
+
+    function runSelectedTests(cases, focusButtonId) {
+      if (isSuiteRunning) return [];
+      lastRunBugSnapshot = getActiveBugs();
+      isRunningAutomatedTests = true;
+      let results = [];
+      try {
+        results = executeTestCases(cases);
+      } finally {
+        isRunningAutomatedTests = false;
+      }
+      activeRunButtonId = focusButtonId || null;
+      renderTestResults(results);
+      if (focusButtonId) {
+        const btn = document.getElementById(focusButtonId);
+        if (btn && !btn.disabled) btn.focus({ preventScroll: true });
+      }
+      return results;
+    }
+
+    function runAllTests() { return runSelectedTests(getTestCases(), "run-tests-btn"); }
+    function runTestsByLevel(levelKey, focusButtonId) {
+      return runSelectedTests(getTestCases().filter(function (tc) { return getTestLevel(tc.id).key === levelKey; }), focusButtonId);
+    }
+
+    function setStatusFilter(newFilter) {
+      statusFilter = newFilter;
+      syncFilterUI();
+      if (lastRenderedResults.length > 0) renderVisibleTable();
+    }
+
+    function toggleLevelFilter(levelKey) {
+      levelFilter = levelFilter === levelKey ? null : levelKey;
+      syncFilterUI();
+      if (lastRenderedResults.length > 0) renderVisibleTable();
+    }
+
+    function resetAll() {
+      clearRevealTimers();
+      setRunControlsDisabled(false);
+      setScanActive(false);
+      activeRunButtonId = null;
+      clearAllButtonRunStates();
+
+      ["inject-bug-checkbox", "inject-auth-bug-checkbox", "inject-gate-bug-checkbox"].forEach(function (id) {
+        const toggle = document.getElementById(id);
+        if (toggle) toggle.checked = false;
+      });
+      lastRunBugSnapshot = { add: false, auth: false, gate: false };
+      syncBugToggleVisual();
+      clearCustomTests();
+
+      const showPassword = document.getElementById("show-password-checkbox");
+      if (showPassword) showPassword.checked = false;
+      togglePasswordVisibility();
+
+      lastRenderedResults = [];
+      expandedIds = {};
+      flippedIds = {};
+      statusFilter = "all";
+      levelFilter = null;
+      syncFilterUI();
+      updateFilterCounts([]);
+      renderArenaTickets(null);
+
+      document.getElementById("app-card").classList.remove("is-shaking");
+      document.getElementById("login-section").classList.remove("view-slide-in-right", "view-slide-in-left");
+      document.getElementById("calculator-section").classList.remove("view-slide-in-right", "view-slide-in-left");
+      resetScreen(false, false);
+      resetPipeline();
+
+      document.getElementById("test-results-body").textContent = "";
+      document.getElementById("test-table-wrap").hidden = true;
+      document.getElementById("test-summary").hidden = true;
+      document.getElementById("test-summary").textContent = "";
+      document.getElementById("empty-state").hidden = false;
+
+      const termOut = document.getElementById("terminal-output");
+      if (termOut) termOut.textContent = "Press Run all tests.";
+      const termCount = document.getElementById("terminal-count");
+      if (termCount) termCount.textContent = "0 lines";
+
+      animateCounter("total", "counter-total", 0, true);
+      animateCounter("passed", "counter-passed", 0, true);
+      animateCounter("failed", "counter-failed", 0, true);
+      updateDonutChart(0, 0);
+      updatePassRate(0, 0);
+      setLastRunTimestamp("Never");
+      updateProgress(0, 0, 0, false);
+      document.body.classList.remove("has-run");
+      setRunStatusMessage("Not run yet");
+    }
+
+    const ARENA_THEMES = {
+      cream: { bg: "#F6F1E7", fg: "#0E1116" },
+      ink: { bg: "#0E1116", fg: "#F6F1E7" },
+      unit: { bg: "#2563EB", fg: "#FFFFFF" },
+      integration: { bg: "#0F766E", fg: "#FFFFFF" },
+      system: { bg: "#EA580C", fg: "#0E1116" },
+      acceptance: { bg: "#BE185D", fg: "#FFFFFF" }
+    };
+
+    function initLineReveals() {
+      document.querySelectorAll(".line-reveal").forEach(function (el) {
+        const lines = [];
+        let current = "";
+        Array.prototype.forEach.call(el.childNodes || [], function (node) {
+          if (node.nodeName === "BR") {
+            if (current.trim()) lines.push(current.trim());
+            current = "";
+          } else {
+            current += node.textContent || "";
+          }
+        });
+        if (current.trim()) lines.push(current.trim());
+        if (lines.length === 0) {
+          const fallback = (el.textContent || "").trim();
+          if (fallback) lines.push(fallback);
+        }
+        el.textContent = "";
+        lines.forEach(function (lineText, index) {
+          const wrap = document.createElement("span");
+          wrap.className = "line-wrap";
+          const inner = document.createElement("span");
+          inner.className = "line-inner";
+          inner.style.transitionDelay = (index * 80) + "ms";
+          inner.textContent = lineText;
+          wrap.appendChild(inner);
+          el.appendChild(wrap);
+        });
+      });
+    }
+
+    function initObservers() {
+      const sections = document.querySelectorAll("[data-section]");
+      if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
+        sections.forEach(function (sec) { sec.classList.add("is-inview"); });
+        return;
+      }
+      const revealObs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          entry.target.classList.toggle("is-paused", !entry.isIntersecting);
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-inview");
+          }
+        });
+      }, { threshold: 0.08 });
+      sections.forEach(function (sec) { revealObs.observe(sec); });
+    }
+
+    function updateScrollEffects() {
+      scrollTicking = false;
+      const docEl = document.documentElement;
+      const scrollTop = window.scrollY || docEl.scrollTop || 0;
+      const scrollable = Math.max(docEl.scrollHeight - window.innerHeight, 1);
+      const ratio = Math.min(Math.max(scrollTop / scrollable, 0), 1);
+
+      const rail = document.getElementById("bug-path-rail");
+      const scrollBug = document.getElementById("scroll-bug");
+      if (rail && scrollBug) {
+        if (prefersReducedMotion()) {
+          scrollBug.style.transform = "translate3d(0, 0, 0)";
+        } else {
+          const travel = Math.max(rail.clientHeight - 24, 0);
+          scrollBug.style.transform = "translate3d(0, " + (ratio * travel).toFixed(1) + "px, 0)";
+        }
+      }
+
+      const sections = document.querySelectorAll("[data-section]");
+      let activeSec = sections[0];
+      const probe = window.innerHeight * 0.35;
+      sections.forEach(function (sec) {
+        if (sec.getBoundingClientRect().top <= probe) activeSec = sec;
+      });
+      if (activeSec) {
+        const themeKey = activeSec.getAttribute("data-theme") || "cream";
+        document.body.setAttribute("data-section-theme", themeKey);
+      }
+    }
+
+    function syncTabVisibility() {
+      const bg = document.getElementById("bg-ambient");
+      const hidden = Boolean(document.hidden);
+      if (bg) bg.classList.toggle("is-tab-hidden", hidden);
+      document.documentElement.classList.toggle("is-tab-hidden", hidden);
+    }
+
+    function onScroll() {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        requestAnimationFrame(updateScrollEffects);
+      }
+    }
+
+    function init() {
+      initLineReveals();
+      updateLevelCardCounts();
+      renderArenaTickets(null);
+      document.getElementById("login-form").addEventListener("submit", handleLogin);
+      document.getElementById("calc-form").addEventListener("submit", handleCalculate);
+      document.getElementById("logout-btn").addEventListener("click", handleLogout);
+      document.getElementById("show-password-checkbox").addEventListener("change", togglePasswordVisibility);
+      document.getElementById("run-tests-btn").addEventListener("click", runAllTests);
+      document.getElementById("reset-btn").addEventListener("click", resetAll);
+
+      document.getElementById("run-unit-btn").addEventListener("click", function () { runTestsByLevel("unit", "run-unit-btn"); });
+      document.getElementById("run-integration-btn").addEventListener("click", function () { runTestsByLevel("integration", "run-integration-btn"); });
+      document.getElementById("run-system-btn").addEventListener("click", function () { runTestsByLevel("system", "run-system-btn"); });
+      document.getElementById("run-acceptance-btn").addEventListener("click", function () { runTestsByLevel("acceptance", "run-acceptance-btn"); });
+
+      LEVEL_KEYS.forEach(function (key) {
+        document.getElementById("pipeline-" + key).addEventListener("click", function () { toggleLevelFilter(key); });
+      });
+
+      document.querySelectorAll("[data-view-level]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          levelFilter = btn.getAttribute("data-view-level");
+          statusFilter = "all";
+          syncFilterUI();
+          if (lastRenderedResults.length > 0) renderVisibleTable();
+          const target = document.getElementById("scoreboard-section");
+          if (target) target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+        });
+      });
+
+      document.querySelectorAll("[data-status-filter]").forEach(function (tab) {
+        tab.addEventListener("click", function () { setStatusFilter(tab.getAttribute("data-status-filter")); });
+      });
+
+      document.getElementById("clear-level-filter-btn").addEventListener("click", function () {
+        levelFilter = null;
+        syncFilterUI();
+        if (lastRenderedResults.length > 0) renderVisibleTable();
+      });
+
+      document.getElementById("inject-bug-checkbox").addEventListener("change", syncBugToggleVisual);
+      document.getElementById("inject-auth-bug-checkbox").addEventListener("change", syncBugToggleVisual);
+      document.getElementById("inject-gate-bug-checkbox").addEventListener("change", syncBugToggleVisual);
+      document.getElementById("custom-test-form").addEventListener("submit", handleCustomTestSubmit);
+      document.getElementById("clear-custom-tests-btn").addEventListener("click", clearCustomTests);
+      const bugBanner = document.getElementById("bug-warning-banner");
+      if (bugBanner) {
+        bugBanner.addEventListener("animationend", function (e) {
+          if (e.target === bugBanner && e.animationName === "banner-pulse-once") {
+            bugBanner.classList.remove("is-pulsing");
+          }
+        });
+      }
+      syncBugToggleVisual();
+      renderCustomTestResults();
+      togglePasswordVisibility();
+      syncFilterUI();
+      updateDonutChart(0, 0);
+      initObservers();
+      updateScrollEffects();
+      syncTabVisibility();
+      document.addEventListener("visibilitychange", syncTabVisibility);
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll, { passive: true });
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+    else init();
+
+    /* Subtle top scroll progress bar (SaaS light UI) */
+    (function initScrollProgressBar() {
+      function syncScrollBar() {
+        const docEl = document.documentElement;
+        const maxScroll = Math.max(docEl.scrollHeight - window.innerHeight, 1);
+        const p = Math.min(Math.max((window.scrollY || 0) / maxScroll, 0), 1);
+        const bar = document.getElementById('bar');
+        if (bar) bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+      }
+      window.addEventListener('scroll', syncScrollBar, { passive: true });
+      window.addEventListener('resize', syncScrollBar, { passive: true });
+      syncScrollBar();
+    })();
+
+    function triggerPassConfetti() {
+      /* Intentionally restrained for professional SaaS aesthetic */
+    }
+
+    (function initThemeToggle() {
+      const btn = document.getElementById("theme-toggle-btn");
+      if (!btn) return;
+      function applyTheme(theme, persist) {
+        const isDark = theme === "dark";
+        document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+        btn.setAttribute("aria-pressed", String(isDark));
+        btn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+        btn.setAttribute("title", isDark ? "Switch to light mode" : "Switch to dark mode");
+        if (persist) {
+          try { localStorage.setItem("testing-arena-theme", isDark ? "dark" : "light"); } catch (e) {}
+        }
+      }
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(current, false);
+      btn.addEventListener("click", function () {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next, true);
+      });
+    })();
+  </script>
+</body>
+</html>
